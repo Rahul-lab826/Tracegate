@@ -1,0 +1,278 @@
+{
+  "incident_id": "DEMO-001",
+  "is_incident": true,
+  "failure_class": "schema_or_data_contract_failure",
+  "severity": "high",
+  "severity_basis": "Provided severity hint",
+  "first_affected_component": "build_customer_summary",
+  "detection_basis": "Failure indicators found in supplied logs/alerts",
+  "summary": "Daily customer analytics pipeline failed",
+  "diagnosis_type": "evidence_supported_schema_failure",
+  "rca_decision": "deterministic_fallback",
+  "selected_playbook": null,
+  "competing_diagnoses": null,
+  "llm_assessment": null,
+  "deterministic_assessment": null,
+  "symptom": "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
+  "likely_root_cause": "The available evidence indicates that a schema change removed or renamed a column still referenced by the failing transformation.",
+  "causal_chain": [
+    "The schema comparison confirms that a column was removed.",
+    "A failure log references the removed column.",
+    "The affected transformation failed."
+  ],
+  "confidence": 0.85,
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "source": "logs",
+      "detail": "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E002",
+      "source": "logs",
+      "detail": "2026-12-21 09:14:58 FAILED transformation build_customer_summary",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E003",
+      "source": "schema_comparison",
+      "detail": "{'schema_changed': True, 'removed_columns': ['customer_id'], 'added_columns': ['client_id'], 'unchanged_columns': ['created_at', 'email', 'name'], 'summary': {'removed_count': 1, 'added_count': 1, 'unchanged_count': 3}}",
+      "read_only": true,
+      "structured_detail": {
+        "schema_changed": true,
+        "removed_columns": [
+          "customer_id"
+        ],
+        "added_columns": [
+          "client_id"
+        ],
+        "unchanged_columns": [
+          "created_at",
+          "email",
+          "name"
+        ],
+        "summary": {
+          "removed_count": 1,
+          "added_count": 1,
+          "unchanged_count": 3
+        }
+      }
+    },
+    {
+      "evidence_id": "E004",
+      "source": "recent_changes",
+      "detail": "Source schema updated: customer_id renamed to client_id",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E005",
+      "source": "metadata",
+      "detail": "component: build_customer_summary",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E006",
+      "source": "metadata",
+      "detail": "pipeline: daily_customer_analytics",
+      "read_only": true
+    }
+  ],
+  "findings": [
+    {
+      "finding": "Relevant log indicator identified",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "finding": "Relevant log indicator identified",
+      "evidence_refs": [
+        "E002"
+      ]
+    },
+    {
+      "finding": "Schema differences identified",
+      "evidence_refs": [
+        "E003"
+      ]
+    },
+    {
+      "finding": "Recent change reported",
+      "evidence_refs": [
+        "E004"
+      ]
+    },
+    {
+      "finding": "Incident metadata identifies component",
+      "evidence_refs": [
+        "E005"
+      ]
+    },
+    {
+      "finding": "Incident metadata identifies pipeline",
+      "evidence_refs": [
+        "E006"
+      ]
+    }
+  ],
+  "correlations": [
+    {
+      "relationship": "Removed schema column 'customer_id' is referenced in a failure log and confirmed by schema comparison.",
+      "relationship_type": "corroborates",
+      "evidence_refs": [
+        "E001",
+        "E003"
+      ]
+    },
+    {
+      "relationship": "Removed schema column 'customer_id' appears in failure logs and reported recent changes.",
+      "relationship_type": "corroborates",
+      "evidence_refs": [
+        "E001",
+        "E004"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2026-12-21 09:14:58",
+      "source": "logs",
+      "event": "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "timestamp": "2026-12-21 09:14:58",
+      "source": "logs",
+      "event": "2026-12-21 09:14:58 FAILED transformation build_customer_summary",
+      "evidence_refs": [
+        "E002"
+      ]
+    },
+    {
+      "timestamp": "2026-12-21T09:15:00+05:30",
+      "source": "incident_observation",
+      "event": "Incident observed: Daily customer analytics pipeline failed",
+      "evidence_refs": []
+    }
+  ],
+  "tools_executed": [
+    {
+      "tool": "search_logs",
+      "mode": "read_only",
+      "matches": 2
+    },
+    {
+      "tool": "inspect_schema",
+      "mode": "read_only",
+      "schema_changed": true
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H001",
+      "hypothesis": "Removed schema column 'customer_id' is referenced in a failure log and confirmed by schema comparison.",
+      "supporting_evidence_refs": [
+        "E001",
+        "E003"
+      ],
+      "contradicting_evidence_refs": [],
+      "source_types": [
+        "logs",
+        "schema_comparison"
+      ],
+      "matched_terms": [
+        "customer_id"
+      ],
+      "supporting_pairs": [
+        {
+          "evidence_refs": [
+            "E001",
+            "E003"
+          ],
+          "shared_terms": [
+            "customer_id"
+          ]
+        }
+      ],
+      "missing_information": [
+        "Additional execution or source-code evidence is needed to establish the causal relationship."
+      ],
+      "status": "supported",
+      "verification_note": "Independent evidence sources contain shared technical terms. This supports the reported relationship but does not establish causation."
+    },
+    {
+      "hypothesis_id": "H002",
+      "hypothesis": "Removed schema column 'customer_id' appears in failure logs and reported recent changes.",
+      "supporting_evidence_refs": [
+        "E001",
+        "E004"
+      ],
+      "contradicting_evidence_refs": [],
+      "source_types": [
+        "logs",
+        "recent_changes"
+      ],
+      "matched_terms": [
+        "customer_id"
+      ],
+      "supporting_pairs": [
+        {
+          "evidence_refs": [
+            "E001",
+            "E004"
+          ],
+          "shared_terms": [
+            "customer_id"
+          ]
+        }
+      ],
+      "missing_information": [
+        "Additional execution or source-code evidence is needed to establish the causal relationship."
+      ],
+      "status": "supported",
+      "verification_note": "Independent evidence sources contain shared technical terms. This supports the reported relationship but does not establish causation."
+    }
+  ],
+  "evidence_refs": [
+    "E003",
+    "E001",
+    "E004"
+  ],
+  "missing_evidence": [
+    "Dependency information was not supplied.",
+    "No incident metrics were supplied.",
+    "Transformation SQL or source code to verify the outdated reference",
+    "Pipeline execution history to confirm the failure sequence"
+  ],
+  "validation": {
+    "is_valid": true,
+    "validation_status": "passed",
+    "evidence_items_checked": 6,
+    "valid_evidence_ids": [
+      "E001",
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E006"
+    ],
+    "issues": [],
+    "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
+  },
+  "loops": [],
+  "loop_count": 0,
+  "security_flags": [],
+  "read_only_notice": "Analysis only. No changes have been applied.",
+  "rca_engine": "deterministic_fallback",
+  "fallback_reason": {
+    "error_type": "TooManyRequestsResponseError",
+    "error_category": "provider_rate_limit",
+    "message": "The LLM provider rate limit was exceeded."
+  },
+  "generated_at": "2026-12-23T10:04:09.183397+00:00",
+  "human_approval_required": true,
+  "approval_status": "pending"
+}

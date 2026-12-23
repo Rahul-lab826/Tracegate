@@ -1,0 +1,32 @@
+{
+  "incident_id": "DEMO-001",
+  "source": "simulated_pipeline",
+  "title": "Daily customer analytics pipeline failed",
+  "service": "customer-analytics-pipeline",
+  "observed_at": "2026-12-21T09:15:00+05:30",
+  "severity_hint": "high",
+  "logs": [
+    "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
+    "2026-12-21 09:14:58 FAILED transformation build_customer_summary"
+  ],
+  "metrics": {},
+  "metadata": {
+    "component": "build_customer_summary",
+    "pipeline": "daily_customer_analytics"
+  },
+  "schema_before": [
+    "customer_id",
+    "name",
+    "email",
+    "created_at"
+  ],
+  "schema_after": [
+    "client_id",
+    "name",
+    "email",
+    "created_at"
+  ],
+  "recent_changes": [
+    "Source schema updated: customer_id renamed to client_id"
+  ]
+}

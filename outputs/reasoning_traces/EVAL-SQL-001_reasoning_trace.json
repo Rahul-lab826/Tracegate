@@ -1,0 +1,204 @@
+{
+  "incident_id": "EVAL-SQL-001",
+  "generated_at": "2026-12-23T09:56:08.895877+00:00",
+  "model_metadata": {
+    "provider": "OpenRouter",
+    "model": "openrouter/free"
+  },
+  "loops": [
+    {
+      "loop_number": 1,
+      "from_stage": "validation",
+      "to_stage": "investigation",
+      "reason": "Diagnosis returned insufficient_evidence; re-checking investigation evidence.",
+      "missing_evidence": [
+        "Relevant source code or SQL",
+        "Pipeline execution history",
+        "Recent configuration and dependency information"
+      ]
+    }
+  ],
+  "loop_count": 1,
+  "security_flags": [],
+  "stages": [
+    {
+      "stage": "detection",
+      "status": "completed",
+      "result": {
+        "is_incident": true,
+        "failure_class": "sql_transformation_failure",
+        "severity": "high",
+        "severity_basis": "Provided severity hint",
+        "first_affected_component": "build_daily_revenue"
+      }
+    },
+    {
+      "stage": "investigation",
+      "status": "completed",
+      "evidence_count": 6,
+      "tools_executed": [
+        {
+          "tool": "search_logs",
+          "mode": "read_only",
+          "matches": 2
+        },
+        {
+          "tool": "inspect_schema",
+          "mode": "read_only",
+          "schema_changed": false
+        },
+        {
+          "tool": "trace_dependencies",
+          "mode": "read_only",
+          "upstream_count": 2,
+          "downstream_count": 1
+        }
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-23 14:19:58",
+          "source": "logs",
+          "event": "2026-12-23 14:19:58 ERROR SQL syntax error near 'GROUP BY' in query build_daily_revenue",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "timestamp": "2026-12-23 14:20:00",
+          "source": "logs",
+          "event": "2026-12-23 14:20:00 FAILED transformation build_daily_revenue",
+          "evidence_refs": [
+            "E002"
+          ]
+        },
+        {
+          "timestamp": "2026-12-23T14:20:00+05:30",
+          "source": "incident_observation",
+          "event": "Incident observed: Revenue aggregation SQL transformation failed",
+          "evidence_refs": []
+        }
+      ],
+      "findings": [
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E002"
+          ]
+        },
+        {
+          "finding": "Upstream and downstream dependencies identified",
+          "evidence_refs": [
+            "E003"
+          ]
+        },
+        {
+          "finding": "Recent change reported",
+          "evidence_refs": [
+            "E004"
+          ]
+        },
+        {
+          "finding": "Incident metadata identifies component",
+          "evidence_refs": [
+            "E005"
+          ]
+        },
+        {
+          "finding": "Incident metadata identifies pipeline",
+          "evidence_refs": [
+            "E006"
+          ]
+        }
+      ],
+      "correlations": [
+        {
+          "relationship": "Task failure log and dependency analysis identify related investigation evidence.",
+          "relationship_type": "investigation_context",
+          "evidence_refs": [
+            "E002",
+            "E003"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "hypothesis_evaluation",
+      "status": "completed",
+      "hypotheses": [
+        {
+          "hypothesis_id": "H001",
+          "hypothesis": "Task failure log and dependency analysis identify related investigation evidence.",
+          "supporting_evidence_refs": [
+            "E002",
+            "E003"
+          ],
+          "contradicting_evidence_refs": [],
+          "source_types": [
+            "dependency_analysis",
+            "logs"
+          ],
+          "matched_terms": [
+            "build_daily_revenue"
+          ],
+          "supporting_pairs": [
+            {
+              "evidence_refs": [
+                "E002",
+                "E003"
+              ],
+              "shared_terms": [
+                "build_daily_revenue"
+              ]
+            }
+          ],
+          "missing_information": [
+            "Additional execution or source-code evidence is needed to establish the causal relationship."
+          ],
+          "status": "supported",
+          "verification_note": "Independent evidence sources contain shared technical terms. This supports the reported relationship but does not establish causation."
+        }
+      ]
+    },
+    {
+      "stage": "root_cause_analysis",
+      "status": "completed",
+      "engine": "deterministic_fallback",
+      "rca_decision": "deterministic_fallback",
+      "selected_playbook": null,
+      "llm_assessment": null,
+      "deterministic_assessment": null,
+      "competing_diagnoses": null,
+      "fallback_used": true,
+      "fallback_reason": {
+        "error_type": "TooManyRequestsResponseError",
+        "error_category": "provider_rate_limit",
+        "message": "The LLM provider rate limit was exceeded."
+      },
+      "diagnosis_type": "insufficient_evidence",
+      "confidence": 0.4,
+      "evidence_refs": [
+        "E001",
+        "E002"
+      ],
+      "missing_evidence": [
+        "No incident metrics were supplied.",
+        "Relevant source code or SQL",
+        "Pipeline execution history",
+        "Recent configuration and dependency information"
+      ]
+    },
+    {
+      "stage": "evidence_validation",
+      "status": "passed",
+      "issues": []
+    }
+  ],
+  "read_only": true,
+  "approval_required": true
+}

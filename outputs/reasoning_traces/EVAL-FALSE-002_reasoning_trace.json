@@ -1,0 +1,109 @@
+{
+  "incident_id": "EVAL-FALSE-002",
+  "generated_at": "2026-12-23T09:57:22.839030+00:00",
+  "model_metadata": {
+    "provider": "OpenRouter",
+    "model": "openrouter/free"
+  },
+  "loops": [],
+  "loop_count": 0,
+  "security_flags": [],
+  "stages": [
+    {
+      "stage": "detection",
+      "status": "completed",
+      "result": {
+        "is_incident": false,
+        "failure_class": "false_alarm",
+        "severity": "low",
+        "severity_basis": "Benign/false-alarm indicators only; no active incident confirmed.",
+        "first_affected_component": "ingestion_healthcheck"
+      }
+    },
+    {
+      "stage": "investigation",
+      "status": "completed",
+      "evidence_count": 2,
+      "tools_executed": [
+        {
+          "tool": "search_logs",
+          "mode": "read_only",
+          "matches": 1
+        },
+        {
+          "tool": "inspect_schema",
+          "mode": "read_only",
+          "schema_changed": false
+        }
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-23 14:29:55",
+          "source": "logs",
+          "event": "2026-12-23 14:29:55 INFO Batch completed with 0 errors and 0 failures",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "timestamp": "2026-12-23T14:30:00+05:30",
+          "source": "incident_observation",
+          "event": "Incident observed: Scheduled nightly ingestion check",
+          "evidence_refs": []
+        }
+      ],
+      "findings": [
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "finding": "Incident metadata identifies component",
+          "evidence_refs": [
+            "E002"
+          ]
+        }
+      ],
+      "correlations": []
+    },
+    {
+      "stage": "hypothesis_evaluation",
+      "status": "completed",
+      "hypotheses": []
+    },
+    {
+      "stage": "root_cause_analysis",
+      "status": "completed",
+      "engine": "deterministic_fallback",
+      "rca_decision": "deterministic_fallback",
+      "selected_playbook": null,
+      "llm_assessment": null,
+      "deterministic_assessment": null,
+      "competing_diagnoses": null,
+      "fallback_used": true,
+      "fallback_reason": {
+        "error_type": "TooManyRequestsResponseError",
+        "error_category": "provider_rate_limit",
+        "message": "The LLM provider rate limit was exceeded."
+      },
+      "diagnosis_type": "no_confirmed_failure",
+      "confidence": 0.2,
+      "evidence_refs": [],
+      "missing_evidence": [
+        "Dependency information was not supplied.",
+        "No incident metrics were supplied.",
+        "Additional logs and execution records",
+        "Metric baselines and anomaly thresholds"
+      ]
+    },
+    {
+      "stage": "evidence_validation",
+      "status": "passed",
+      "issues": []
+    }
+  ],
+  "read_only": true,
+  "approval_required": true
+}

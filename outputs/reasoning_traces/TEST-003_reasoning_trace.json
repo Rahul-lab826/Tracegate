@@ -1,0 +1,204 @@
+{
+  "incident_id": "TEST-003",
+  "generated_at": "2026-12-23T10:04:21.986420+00:00",
+  "model_metadata": {
+    "provider": "OpenRouter",
+    "model": "openrouter/free"
+  },
+  "loops": [],
+  "loop_count": 0,
+  "security_flags": [],
+  "stages": [
+    {
+      "stage": "detection",
+      "status": "completed",
+      "result": {
+        "is_incident": true,
+        "failure_class": "api_dependency_failure",
+        "severity": "high",
+        "severity_basis": "Provided severity hint",
+        "first_affected_component": "inventory_sync"
+      }
+    },
+    {
+      "stage": "investigation",
+      "status": "completed",
+      "evidence_count": 7,
+      "tools_executed": [
+        {
+          "tool": "search_logs",
+          "mode": "read_only",
+          "matches": 3
+        },
+        {
+          "tool": "inspect_schema",
+          "mode": "read_only",
+          "schema_changed": false
+        }
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-22 10:15:00",
+          "source": "logs",
+          "event": "2026-12-22 10:15:00 ERROR HTTP 429 Too Many Requests from external inventory API",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "timestamp": "2026-12-22 10:15:01",
+          "source": "logs",
+          "event": "2026-12-22 10:15:01 ERROR Inventory synchronization request rejected due to rate limit",
+          "evidence_refs": [
+            "E002"
+          ]
+        },
+        {
+          "timestamp": "2026-12-22 10:15:02",
+          "source": "logs",
+          "event": "2026-12-22 10:15:02 FAILED inventory_sync task",
+          "evidence_refs": [
+            "E003"
+          ]
+        },
+        {
+          "timestamp": "2026-12-22T10:15:00+05:30",
+          "source": "incident_observation",
+          "event": "Incident observed: External inventory API requests are failing",
+          "evidence_refs": []
+        }
+      ],
+      "findings": [
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E002"
+          ]
+        },
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E003"
+          ]
+        },
+        {
+          "finding": "Incident metadata identifies component",
+          "evidence_refs": [
+            "E004"
+          ]
+        },
+        {
+          "finding": "Incident metadata identifies pipeline",
+          "evidence_refs": [
+            "E005"
+          ]
+        },
+        {
+          "finding": "Metric supplied; baseline may be required",
+          "evidence_refs": [
+            "E006"
+          ]
+        },
+        {
+          "finding": "Metric supplied; baseline may be required",
+          "evidence_refs": [
+            "E007"
+          ]
+        }
+      ],
+      "correlations": [
+        {
+          "relationship": "API failure logs and HTTP 429 metric corroborate an API rate-limit response.",
+          "relationship_type": "corroborates",
+          "evidence_refs": [
+            "E001",
+            "E002",
+            "E006"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "hypothesis_evaluation",
+      "status": "completed",
+      "hypotheses": [
+        {
+          "hypothesis_id": "H001",
+          "hypothesis": "API failure logs and HTTP 429 metric corroborate an API rate-limit response.",
+          "supporting_evidence_refs": [
+            "E001",
+            "E002",
+            "E006"
+          ],
+          "contradicting_evidence_refs": [],
+          "source_types": [
+            "logs",
+            "metrics"
+          ],
+          "matched_terms": [
+            "429"
+          ],
+          "supporting_pairs": [
+            {
+              "evidence_refs": [
+                "E001",
+                "E006"
+              ],
+              "shared_terms": [
+                "429"
+              ]
+            }
+          ],
+          "missing_information": [
+            "Additional execution or source-code evidence is needed to establish the causal relationship."
+          ],
+          "status": "supported",
+          "verification_note": "Independent evidence sources contain shared technical terms. This supports the reported relationship but does not establish causation."
+        }
+      ]
+    },
+    {
+      "stage": "root_cause_analysis",
+      "status": "completed",
+      "engine": "deterministic_fallback",
+      "rca_decision": "deterministic_fallback",
+      "selected_playbook": null,
+      "llm_assessment": null,
+      "deterministic_assessment": null,
+      "competing_diagnoses": null,
+      "fallback_used": true,
+      "fallback_reason": {
+        "error_type": "TooManyRequestsResponseError",
+        "error_category": "provider_rate_limit",
+        "message": "The LLM provider rate limit was exceeded."
+      },
+      "diagnosis_type": "evidence_supported",
+      "confidence": 0.8,
+      "evidence_refs": [
+        "E001",
+        "E006",
+        "E002"
+      ],
+      "missing_evidence": [
+        "Dependency information was not supplied.",
+        "No recent deployment information was supplied",
+        "Request volume compared with the API rate-limit threshold",
+        "External API quota and rate-limit configuration",
+        "Provider-side usage and rate-limit policy information"
+      ]
+    },
+    {
+      "stage": "evidence_validation",
+      "status": "passed",
+      "issues": []
+    }
+  ],
+  "read_only": true,
+  "approval_required": true
+}

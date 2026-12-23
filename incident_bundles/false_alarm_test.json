@@ -1,0 +1,16 @@
+{
+  "incident_id": "EVAL-FALSE-002",
+  "source": "monitoring_webhook",
+  "title": "Scheduled nightly ingestion check",
+  "service": "customer-ingestion",
+  "observed_at": "2026-12-23T14:30:00+05:30",
+  "severity_hint": "high",
+  "logs": [
+    "2026-12-23 14:29:50 INFO Running scheduled healthcheck",
+    "2026-12-23 14:29:55 INFO Batch completed with 0 errors and 0 failures",
+    "2026-12-23 14:30:00 INFO healthcheck passed"
+  ],
+  "metadata": {
+    "component": "ingestion_healthcheck"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "incident_id": "LOOP-001",
+  "generated_at": "2026-12-23T10:07:11.935074+00:00",
+  "model_metadata": {
+    "provider": "OpenRouter",
+    "model": "openrouter/free"
+  },
+  "loops": [
+    {
+      "loop_number": 1,
+      "from_stage": "validation",
+      "to_stage": "investigation",
+      "reason": "Diagnosis returned insufficient_evidence; re-checking investigation evidence.",
+      "missing_evidence": [
+        "Relevant source code or SQL",
+        "Pipeline execution history",
+        "Recent configuration and dependency information"
+      ]
+    }
+  ],
+  "loop_count": 1,
+  "security_flags": [],
+  "stages": [
+    {
+      "stage": "detection",
+      "status": "completed",
+      "result": {
+        "is_incident": true,
+        "failure_class": "authentication_permission_failure",
+        "severity": "medium",
+        "severity_basis": "General failure indicators found in logs",
+        "first_affected_component": "account"
+      }
+    },
+    {
+      "stage": "investigation",
+      "status": "completed",
+      "evidence_count": 1,
+      "tools_executed": [
+        {
+          "tool": "search_logs",
+          "mode": "read_only",
+          "matches": 1
+        },
+        {
+          "tool": "inspect_schema",
+          "mode": "read_only",
+          "schema_changed": false
+        }
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-23 10:14:55",
+          "source": "logs",
+          "event": "2026-12-23 10:14:55 ERROR 403 permission denied for service account",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "timestamp": "2026-12-23T10:15:00Z",
+          "source": "incident_observation",
+          "event": "Incident observed: Permission denied on warehouse",
+          "evidence_refs": []
+        }
+      ],
+      "findings": [
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E001"
+          ]
+        }
+      ],
+      "correlations": []
+    },
+    {
+      "stage": "hypothesis_evaluation",
+      "status": "completed",
+      "hypotheses": []
+    },
+    {
+      "stage": "root_cause_analysis",
+      "status": "completed",
+      "engine": "deterministic_fallback",
+      "rca_decision": "deterministic_fallback",
+      "selected_playbook": null,
+      "llm_assessment": null,
+      "deterministic_assessment": null,
+      "competing_diagnoses": null,
+      "fallback_used": true,
+      "fallback_reason": {
+        "error_type": "Exception",
+        "error_category": "provider_rate_limit",
+        "message": "The LLM provider rate limit was exceeded."
+      },
+      "diagnosis_type": "insufficient_evidence",
+      "confidence": 0.4,
+      "evidence_refs": [
+        "E001"
+      ],
+      "missing_evidence": [
+        "Dependency information was not supplied.",
+        "No incident metrics were supplied.",
+        "Relevant source code or SQL",
+        "Pipeline execution history",
+        "Recent configuration and dependency information"
+      ]
+    },
+    {
+      "stage": "evidence_validation",
+      "status": "passed",
+      "issues": []
+    }
+  ],
+  "read_only": true,
+  "approval_required": true
+}

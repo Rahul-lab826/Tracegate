@@ -1,0 +1,111 @@
+{
+  "incident_id": "EVAL-FALSE-002",
+  "is_incident": false,
+  "failure_class": "false_alarm",
+  "severity": "low",
+  "severity_basis": "Benign/false-alarm indicators only; no active incident confirmed.",
+  "first_affected_component": "ingestion_healthcheck",
+  "detection_basis": "Only benign or false-alarm indicators found",
+  "summary": "Scheduled nightly ingestion check",
+  "diagnosis_type": "no_confirmed_failure",
+  "rca_decision": "deterministic_fallback",
+  "selected_playbook": null,
+  "competing_diagnoses": null,
+  "llm_assessment": null,
+  "deterministic_assessment": null,
+  "symptom": "No failure symptom confirmed",
+  "likely_root_cause": "No confirmed failure was identified from the available evidence.",
+  "causal_chain": [
+    "The supplied evidence does not establish a confirmed failure."
+  ],
+  "confidence": 0.2,
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "source": "logs",
+      "detail": "2026-12-23 14:29:55 INFO Batch completed with 0 errors and 0 failures",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E002",
+      "source": "metadata",
+      "detail": "component: ingestion_healthcheck",
+      "read_only": true
+    }
+  ],
+  "findings": [
+    {
+      "finding": "Relevant log indicator identified",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "finding": "Incident metadata identifies component",
+      "evidence_refs": [
+        "E002"
+      ]
+    }
+  ],
+  "correlations": [],
+  "timeline": [
+    {
+      "timestamp": "2026-12-23 14:29:55",
+      "source": "logs",
+      "event": "2026-12-23 14:29:55 INFO Batch completed with 0 errors and 0 failures",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T14:30:00+05:30",
+      "source": "incident_observation",
+      "event": "Incident observed: Scheduled nightly ingestion check",
+      "evidence_refs": []
+    }
+  ],
+  "tools_executed": [
+    {
+      "tool": "search_logs",
+      "mode": "read_only",
+      "matches": 1
+    },
+    {
+      "tool": "inspect_schema",
+      "mode": "read_only",
+      "schema_changed": false
+    }
+  ],
+  "hypotheses": [],
+  "evidence_refs": [],
+  "missing_evidence": [
+    "Dependency information was not supplied.",
+    "No incident metrics were supplied.",
+    "Additional logs and execution records",
+    "Metric baselines and anomaly thresholds"
+  ],
+  "validation": {
+    "is_valid": true,
+    "validation_status": "passed",
+    "evidence_items_checked": 2,
+    "valid_evidence_ids": [
+      "E001",
+      "E002"
+    ],
+    "issues": [],
+    "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
+  },
+  "loops": [],
+  "loop_count": 0,
+  "security_flags": [],
+  "read_only_notice": "Analysis only. No changes have been applied.",
+  "rca_engine": "deterministic_fallback",
+  "fallback_reason": {
+    "error_type": "TooManyRequestsResponseError",
+    "error_category": "provider_rate_limit",
+    "message": "The LLM provider rate limit was exceeded."
+  },
+  "generated_at": "2026-12-23T09:57:22.839030+00:00",
+  "human_approval_required": true,
+  "approval_status": "pending"
+}

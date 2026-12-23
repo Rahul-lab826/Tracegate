@@ -1,0 +1,25 @@
+{
+  "incident_id": "TEST-003",
+  "source": "simulated_pipeline",
+  "title": "External inventory API requests are failing",
+  "service": "inventory-sync-service",
+  "observed_at": "2026-12-22T10:15:00+05:30",
+  "severity_hint": "high",
+  "logs": [
+    "2026-12-22 10:14:55 INFO Starting inventory synchronization",
+    "2026-12-22 10:15:00 ERROR HTTP 429 Too Many Requests from external inventory API",
+    "2026-12-22 10:15:01 ERROR Inventory synchronization request rejected due to rate limit",
+    "2026-12-22 10:15:02 FAILED inventory_sync task"
+  ],
+  "metadata": {
+    "component": "inventory_sync",
+    "pipeline": "daily_inventory_sync"
+  },
+  "metrics": {
+    "http_status_code": 429,
+    "failed_requests": 18
+  },
+  "recent_changes": [
+    "No recent deployment information was supplied"
+  ]
+}

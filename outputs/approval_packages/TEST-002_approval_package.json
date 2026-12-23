@@ -1,0 +1,162 @@
+{
+  "incident_id": "TEST-002",
+  "is_incident": true,
+  "failure_class": "pipeline_failure",
+  "severity": "medium",
+  "severity_basis": "Provided severity hint",
+  "first_affected_component": "inventory_aggregation",
+  "detection_basis": "Failure indicators found in supplied logs/alerts",
+  "summary": "Daily inventory processing pipeline failed",
+  "diagnosis_type": "insufficient_evidence",
+  "rca_decision": "deterministic_fallback",
+  "selected_playbook": null,
+  "competing_diagnoses": null,
+  "llm_assessment": null,
+  "deterministic_assessment": null,
+  "symptom": "2026-12-21 10:30:00 ERROR Pipeline failed during task execution",
+  "likely_root_cause": "A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.",
+  "causal_chain": [
+    "The supplied logs contain failure indicators.",
+    "Additional evidence is needed to identify the cause."
+  ],
+  "confidence": 0.4,
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "source": "logs",
+      "detail": "2026-12-21 10:30:00 ERROR Pipeline failed during task execution",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E002",
+      "source": "logs",
+      "detail": "2026-12-21 10:30:01 FAILED task inventory_aggregation",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E003",
+      "source": "metadata",
+      "detail": "component: inventory_aggregation",
+      "read_only": true
+    },
+    {
+      "evidence_id": "E004",
+      "source": "metadata",
+      "detail": "pipeline: daily_inventory_processing",
+      "read_only": true
+    }
+  ],
+  "findings": [
+    {
+      "finding": "Relevant log indicator identified",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "finding": "Relevant log indicator identified",
+      "evidence_refs": [
+        "E002"
+      ]
+    },
+    {
+      "finding": "Incident metadata identifies component",
+      "evidence_refs": [
+        "E003"
+      ]
+    },
+    {
+      "finding": "Incident metadata identifies pipeline",
+      "evidence_refs": [
+        "E004"
+      ]
+    }
+  ],
+  "correlations": [],
+  "timeline": [
+    {
+      "timestamp": "2026-12-21 10:30:00",
+      "source": "logs",
+      "event": "2026-12-21 10:30:00 ERROR Pipeline failed during task execution",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "timestamp": "2026-12-21 10:30:01",
+      "source": "logs",
+      "event": "2026-12-21 10:30:01 FAILED task inventory_aggregation",
+      "evidence_refs": [
+        "E002"
+      ]
+    },
+    {
+      "timestamp": "2026-12-21T10:30:00+05:30",
+      "source": "incident_observation",
+      "event": "Incident observed: Daily inventory processing pipeline failed",
+      "evidence_refs": []
+    }
+  ],
+  "tools_executed": [
+    {
+      "tool": "search_logs",
+      "mode": "read_only",
+      "matches": 2
+    },
+    {
+      "tool": "inspect_schema",
+      "mode": "read_only",
+      "schema_changed": false
+    }
+  ],
+  "hypotheses": [],
+  "evidence_refs": [
+    "E001",
+    "E002"
+  ],
+  "missing_evidence": [
+    "Dependency information was not supplied.",
+    "No incident metrics were supplied.",
+    "Relevant source code or SQL",
+    "Pipeline execution history",
+    "Recent configuration and dependency information"
+  ],
+  "validation": {
+    "is_valid": true,
+    "validation_status": "passed",
+    "evidence_items_checked": 4,
+    "valid_evidence_ids": [
+      "E001",
+      "E002",
+      "E003",
+      "E004"
+    ],
+    "issues": [],
+    "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
+  },
+  "loops": [
+    {
+      "loop_number": 1,
+      "from_stage": "validation",
+      "to_stage": "investigation",
+      "reason": "Diagnosis returned insufficient_evidence; re-checking investigation evidence.",
+      "missing_evidence": [
+        "Relevant source code or SQL",
+        "Pipeline execution history",
+        "Recent configuration and dependency information"
+      ]
+    }
+  ],
+  "loop_count": 1,
+  "security_flags": [],
+  "read_only_notice": "Analysis only. No changes have been applied.",
+  "rca_engine": "deterministic_fallback",
+  "fallback_reason": {
+    "error_type": "TooManyRequestsResponseError",
+    "error_category": "provider_rate_limit",
+    "message": "The LLM provider rate limit was exceeded."
+  },
+  "generated_at": "2026-12-23T10:04:16.264649+00:00",
+  "human_approval_required": true,
+  "approval_status": "pending"
+}
