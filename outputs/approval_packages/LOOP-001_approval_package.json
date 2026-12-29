@@ -1,19 +1,19 @@
 {
   "incident_id": "LOOP-001",
   "is_incident": true,
-  "failure_class": "authentication_permission_failure",
+  "failure_class": "unclassified_failure",
   "severity": "medium",
   "severity_basis": "General failure indicators found in logs",
-  "first_affected_component": "account",
+  "first_affected_component": "warehouse-loader",
   "detection_basis": "Failure indicators found in supplied logs/alerts",
-  "summary": "Permission denied on warehouse",
+  "summary": "Unclassified worker failure",
   "diagnosis_type": "insufficient_evidence",
   "rca_decision": "deterministic_fallback",
   "selected_playbook": null,
   "competing_diagnoses": null,
   "llm_assessment": null,
   "deterministic_assessment": null,
-  "symptom": "2026-12-23 10:14:55 ERROR 403 permission denied for service account",
+  "symptom": "2026-12-23 10:14:55 ERROR unexpected failure in worker",
   "likely_root_cause": "A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.",
   "causal_chain": [
     "The supplied logs contain failure indicators.",
@@ -24,7 +24,7 @@
     {
       "evidence_id": "E001",
       "source": "logs",
-      "detail": "2026-12-23 10:14:55 ERROR 403 permission denied for service account",
+      "detail": "2026-12-23 10:14:55 ERROR unexpected failure in worker",
       "read_only": true
     }
   ],
@@ -41,7 +41,7 @@
     {
       "timestamp": "2026-12-23 10:14:55",
       "source": "logs",
-      "event": "2026-12-23 10:14:55 ERROR 403 permission denied for service account",
+      "event": "2026-12-23 10:14:55 ERROR unexpected failure in worker",
       "evidence_refs": [
         "E001"
       ]
@@ -49,7 +49,7 @@
     {
       "timestamp": "2026-12-23T10:15:00Z",
       "source": "incident_observation",
-      "event": "Incident observed: Permission denied on warehouse",
+      "event": "Incident observed: Unclassified worker failure",
       "evidence_refs": []
     }
   ],
@@ -86,6 +86,28 @@
     "issues": [],
     "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
   },
+  "remediation": {
+    "status": "proposed_not_applied",
+    "applied": false,
+    "fix_type": "escalate",
+    "title": "Gather missing evidence / escalate before applying any change",
+    "target_repository": "warehouse-loader",
+    "target_file_or_config": "warehouse-loader",
+    "proposed_change": "Do not modify code or config yet. Collect missing evidence (Relevant source code or SQL; Pipeline execution history; Recent configuration and dependency information) for component 'warehouse-loader' and re-run investigation.",
+    "risks": [
+      "Applying a speculative fix without root-cause proof risks masking the real fault or causing data corruption."
+    ],
+    "impacted_components": [
+      "warehouse-loader"
+    ],
+    "validation_plan": [
+      "Attach missing logs, metrics, or recent deployment diffs and click 'Request More Investigation'."
+    ],
+    "rollback_considerations": "Not applicable — no change proposed until root cause is confirmed.",
+    "evidence_refs": [
+      "E001"
+    ]
+  },
   "loops": [
     {
       "loop_number": 1,
@@ -108,7 +130,7 @@
     "error_category": "provider_rate_limit",
     "message": "The LLM provider rate limit was exceeded."
   },
-  "generated_at": "2026-12-23T10:07:11.935074+00:00",
+  "generated_at": "2026-12-28T14:44:48.734185+00:00",
   "human_approval_required": true,
   "approval_status": "pending"
 }

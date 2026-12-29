@@ -1,0 +1,239 @@
+{
+  "incident_id": "L2-SCHEMA-001",
+  "generated_at": "2026-12-28T14:44:47.164890+00:00",
+  "model_metadata": {
+    "provider": "OpenRouter",
+    "model": "openrouter/free"
+  },
+  "loops": [],
+  "loop_count": 0,
+  "security_flags": [],
+  "stages": [
+    {
+      "stage": "detection",
+      "status": "completed",
+      "result": {
+        "is_incident": true,
+        "failure_class": "schema_or_data_contract_failure",
+        "severity": "medium",
+        "severity_basis": "General failure indicators found in logs",
+        "first_affected_component": "build_customer_summary"
+      }
+    },
+    {
+      "stage": "investigation",
+      "status": "completed",
+      "evidence_count": 5,
+      "tools_executed": [
+        {
+          "tool": "search_logs",
+          "mode": "read_only",
+          "matches": 2
+        },
+        {
+          "tool": "inspect_schema",
+          "mode": "read_only",
+          "schema_changed": true
+        },
+        {
+          "tool": "trace_dependencies",
+          "mode": "read_only",
+          "upstream_count": 1,
+          "downstream_count": 1
+        }
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-28 09:59:55",
+          "source": "logs",
+          "event": "2026-12-28 09:59:55 ERROR column customer_id not found",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "timestamp": "2026-12-28 09:59:56",
+          "source": "logs",
+          "event": "2026-12-28 09:59:56 FAILED transformation build_customer_summary",
+          "evidence_refs": [
+            "E002"
+          ]
+        },
+        {
+          "timestamp": "2026-12-28T10:00:00Z",
+          "source": "incident_observation",
+          "event": "Incident observed: Customer summary SQL failed",
+          "evidence_refs": []
+        }
+      ],
+      "findings": [
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E001"
+          ]
+        },
+        {
+          "finding": "Relevant log indicator identified",
+          "evidence_refs": [
+            "E002"
+          ]
+        },
+        {
+          "finding": "Schema differences identified",
+          "evidence_refs": [
+            "E003"
+          ]
+        },
+        {
+          "finding": "Upstream and downstream dependencies identified",
+          "evidence_refs": [
+            "E004"
+          ]
+        },
+        {
+          "finding": "Incident metadata identifies component",
+          "evidence_refs": [
+            "E005"
+          ]
+        }
+      ],
+      "correlations": [
+        {
+          "relationship": "Removed schema column 'customer_id' is referenced in a failure log and confirmed by schema comparison.",
+          "relationship_type": "corroborates",
+          "evidence_refs": [
+            "E001",
+            "E003"
+          ]
+        },
+        {
+          "relationship": "Task failure log and dependency analysis identify related investigation evidence.",
+          "relationship_type": "investigation_context",
+          "evidence_refs": [
+            "E002",
+            "E004"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "hypothesis_evaluation",
+      "status": "completed",
+      "hypotheses": [
+        {
+          "hypothesis_id": "H001",
+          "hypothesis": "Removed schema column 'customer_id' is referenced in a failure log and confirmed by schema comparison.",
+          "supporting_evidence_refs": [
+            "E001",
+            "E003"
+          ],
+          "contradicting_evidence_refs": [],
+          "source_types": [
+            "logs",
+            "schema_comparison"
+          ],
+          "matched_terms": [
+            "customer_id"
+          ],
+          "supporting_pairs": [
+            {
+              "evidence_refs": [
+                "E001",
+                "E003"
+              ],
+              "shared_terms": [
+                "customer_id"
+              ]
+            }
+          ],
+          "missing_information": [
+            "Additional execution or source-code evidence is needed to establish the causal relationship."
+          ],
+          "status": "supported",
+          "verification_note": "Independent evidence sources contain shared technical terms. This supports the reported relationship but does not establish causation."
+        },
+        {
+          "hypothesis_id": "H002",
+          "hypothesis": "Task failure log and dependency analysis identify related investigation evidence.",
+          "supporting_evidence_refs": [
+            "E002",
+            "E004"
+          ],
+          "contradicting_evidence_refs": [],
+          "source_types": [
+            "dependency_analysis",
+            "logs"
+          ],
+          "matched_terms": [
+            "build_customer_summary"
+          ],
+          "supporting_pairs": [
+            {
+              "evidence_refs": [
+                "E002",
+                "E004"
+              ],
+              "shared_terms": [
+                "build_customer_summary"
+              ]
+            }
+          ],
+          "missing_information": [
+            "Additional execution or source-code evidence is needed to establish the causal relationship."
+          ],
+          "status": "supported",
+          "verification_note": "Independent evidence sources contain shared technical terms. This supports the reported relationship but does not establish causation."
+        }
+      ]
+    },
+    {
+      "stage": "root_cause_analysis",
+      "status": "completed",
+      "engine": "deterministic_fallback",
+      "rca_decision": "deterministic_fallback",
+      "selected_playbook": null,
+      "llm_assessment": null,
+      "deterministic_assessment": null,
+      "competing_diagnoses": null,
+      "fallback_used": true,
+      "fallback_reason": {
+        "error_type": "Exception",
+        "error_category": "provider_rate_limit",
+        "message": "The LLM provider rate limit was exceeded."
+      },
+      "diagnosis_type": "evidence_supported_schema_failure",
+      "confidence": 0.85,
+      "evidence_refs": [
+        "E003",
+        "E001"
+      ],
+      "missing_evidence": [
+        "No incident metrics were supplied.",
+        "Transformation SQL or source code to verify the outdated reference",
+        "Pipeline execution history to confirm the failure sequence"
+      ]
+    },
+    {
+      "stage": "evidence_validation",
+      "status": "passed",
+      "issues": []
+    },
+    {
+      "stage": "remediation_recommendation",
+      "status": "completed",
+      "applied": false,
+      "fix_type": "code_change",
+      "target_file_or_config": "build_customer_summary"
+    },
+    {
+      "stage": "human_approval_gate",
+      "status": "approved",
+      "reviewer": "rahul",
+      "comment": "Looks safe for staging",
+      "decided_at": "2026-12-28T14:44:47.205371+00:00"
+    }
+  ],
+  "read_only": true,
+  "approval_required": true
+}

@@ -2,10 +2,9 @@ import { useState } from "react";
 
 const PRESETS = {
   schema_mismatch: {
-    label: "Schema Mismatch",
-    subtitle: "DEMO-001 · Renamed column breaks SQL transform",
-    symbol: "⇄",
-    tone: "blue",
+    id: "DEMO-001",
+    label: "Schema mismatch",
+    sub: "Column rename breaks SQL transform",
     payload: {
       incident_id: "DEMO-001",
       source: "simulated_pipeline",
@@ -30,10 +29,9 @@ const PRESETS = {
     }
   },
   pipeline_failure: {
-    label: "Pipeline Failure",
-    subtitle: "TEST-002 · Insufficient evidence / honest uncertainty",
-    symbol: "⚠",
-    tone: "amber",
+    id: "TEST-002",
+    label: "Pipeline failure",
+    sub: "Insufficient evidence / uncertainty check",
     payload: {
       incident_id: "TEST-002",
       source: "simulated_pipeline",
@@ -57,10 +55,9 @@ const PRESETS = {
     }
   },
   api_rate_limit: {
-    label: "API Rate Limit",
-    subtitle: "TEST-003 · Corroborated HTTP 429 dependency failure",
-    symbol: "⚡",
-    tone: "violet",
+    id: "TEST-003",
+    label: "API rate limit",
+    sub: "HTTP 429 dependency failure",
     payload: {
       incident_id: "TEST-003",
       source: "simulated_pipeline",
@@ -123,17 +120,6 @@ export default function IncidentForm({ onAnalyze, loading }) {
     reader.readAsText(file);
   }
 
-  function handleFileUpload(event) {
-    loadJsonFile(event.target.files?.[0]);
-    event.target.value = "";
-  }
-
-  function handleDrop(event) {
-    event.preventDefault();
-    setIsDragging(false);
-    loadJsonFile(event.dataTransfer.files?.[0]);
-  }
-
   function handleSubmit(event) {
     event.preventDefault();
     setParseError("");
@@ -146,126 +132,109 @@ export default function IncidentForm({ onAnalyze, loading }) {
   }
 
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <div>
-          <div className="panel-overline">INCIDENT BUNDLE</div>
-          <h3>Submit incident</h3>
-          <p>Select a scenario preset, upload a JSON file, or edit directly.</p>
-        </div>
-        <span className="step-number">01</span>
+    <section className="tg-panel">
+      <div className="tg-panel-head">
+        <span className="tg-panel-title">Incident Input</span>
+        <span className="tg-id">POST /analyze</span>
       </div>
 
-      <div className="preset-label">SCENARIO PRESETS</div>
-      <div className="preset-grid">
-        {Object.entries(PRESETS).map(([key, item]) => (
-          <button
-            key={key}
-            type="button"
-            className={`preset-card ${selectedPreset === key ? "selected" : ""}`}
-            onClick={() => loadPreset(key)}
-          >
-            <span className={`preset-symbol ${item.tone}`}>{item.symbol}</span>
-            <span className="preset-info">
-              <strong>{item.label}</strong>
-              <small>{item.subtitle}</small>
-            </span>
-            <span className="preset-arrow">→</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="preset-label">CUSTOM INCIDENT FILE</div>
-      <label
-        className={`file-dropzone ${isDragging ? "dragging" : ""} ${uploadedFileName ? "loaded" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-      >
-        <input
-          type="file"
-          accept=".json,application/json"
-          onChange={handleFileUpload}
-          style={{ display: "none" }}
-        />
-        <span className="dropzone-icon">⇪</span>
-        <div className="dropzone-text">
-          <strong>
-            {uploadedFileName
-              ? `Loaded: ${uploadedFileName}`
-              : "Drop a custom .json incident bundle here, or click to browse"}
-          </strong>
-          <small>
-            {uploadedFileName
-              ? "Ready to run analysis — or drop another file to replace"
-              : "Test the agent with any evaluation or custom incident JSON"}
-          </small>
-        </div>
-        {uploadedFileName && (
-          <button
-            type="button"
-            className="dropzone-clear"
-            onClick={(e) => {
-              e.preventDefault();
-              loadPreset("schema_mismatch");
-            }}
-          >
-            Reset
-          </button>
-        )}
-      </label>
-
-      <form onSubmit={handleSubmit}>
-        <div className="editor-heading">
-          <div>
-            <span className="editor-label">PAYLOAD EDITOR</span>
-            <span className="editor-hint">JSON incident bundle</span>
-          </div>
-          <span className="editor-language">
-            {uploadedFileName ? uploadedFileName : "JSON"}
-          </span>
+      <div className="tg-panel-body">
+        <span className="tg-label">Sample Incidents</span>
+        <div className="tg-queue">
+          {Object.entries(PRESETS).map(([key, item]) => (
+            <button
+              key={key}
+              type="button"
+              className={`tg-queue-item ${selectedPreset === key ? "active" : ""}`}
+              onClick={() => loadPreset(key)}
+            >
+              <div className="tg-queue-left">
+                <span className="tg-queue-title">{item.label}</span>
+                <span className="tg-queue-sub">{item.sub}</span>
+              </div>
+              <span className="tg-id">{item.id}</span>
+            </button>
+          ))}
         </div>
 
-        <textarea
-          className="json-input"
-          value={rawJson}
-          onChange={(e) => {
-            setSelectedPreset("custom");
-            setRawJson(e.target.value);
+        <span className="tg-label">Upload Custom Bundle</span>
+        <label
+          className={`tg-dropzone ${isDragging ? "dragging" : ""} ${uploadedFileName ? "loaded" : ""}`}
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            loadJsonFile(e.dataTransfer.files?.[0]);
           }}
-          spellCheck={false}
-          aria-label="Incident JSON payload"
-        />
-
-        <div className="input-footer">
-          <span>Read-only inspection · No mutations</span>
-          <span>POST /api/analyze</span>
-        </div>
-
-        {parseError && (
-          <div className="error-banner" style={{ marginBottom: 14 }}>
-            <strong>Validation error</strong>
-            <span>{parseError}</span>
-          </div>
-        )}
-
-        <button type="submit" className="primary analyze-button" disabled={loading}>
-          {loading ? (
-            <>
-              <span className="spinner" />
-              <span>Analyzing Incident...</span>
-            </>
-          ) : (
-            <>
-              <span>Run Read-Only Analysis</span>
-              <span>→</span>
-            </>
+        >
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              loadJsonFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+            style={{ display: "none" }}
+          />
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span className="tg-dropzone-text">
+            {uploadedFileName ? `Loaded ${uploadedFileName}` : "Drop a .json file or click to browse"}
+          </span>
+          {uploadedFileName && (
+            <button
+              type="button"
+              className="tg-btn-ghost"
+              onClick={(e) => {
+                e.preventDefault();
+                loadPreset("schema_mismatch");
+              }}
+            >
+              Reset
+            </button>
           )}
-        </button>
-      </form>
+        </label>
+
+        <form onSubmit={handleSubmit}>
+          <div className="tg-editor-head">
+            <span className="tg-label" style={{ marginBottom: 0 }}>JSON Payload</span>
+            <span style={{ fontSize: 11, color: "var(--text-3)", fontFamily: "var(--mono)" }}>
+              {uploadedFileName || "incident.json"}
+            </span>
+          </div>
+          <textarea
+            className="tg-editor"
+            value={rawJson}
+            onChange={(e) => {
+              setSelectedPreset("custom");
+              setRawJson(e.target.value);
+            }}
+            spellCheck={false}
+            aria-label="Incident JSON payload"
+          />
+
+          {parseError && (
+            <div className="tg-error" style={{ marginTop: 10, marginBottom: 0 }}>
+              <span>{parseError}</span>
+            </div>
+          )}
+
+          <button type="submit" className="tg-btn-primary" disabled={loading}>
+            {loading ? (
+              <>
+                <span className="tg-spinner" />
+                Running Investigation...
+              </>
+            ) : (
+              "Run Analysis"
+            )}
+          </button>
+        </form>
+      </div>
     </section>
   );
 }

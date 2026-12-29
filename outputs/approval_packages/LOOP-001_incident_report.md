@@ -3,11 +3,11 @@
 ## 1. Incident Summary
 
 - **Incident ID:** LOOP-001
-- **Title:** Permission denied on warehouse
+- **Title:** Unclassified worker failure
 - **Incident detected:** True
 - **Severity:** medium
-- **Failure class:** authentication_permission_failure
-- **Affected component:** account
+- **Failure class:** unclassified_failure
+- **Affected component:** warehouse-loader
 
 ## 2. Root Cause Analysis
 
@@ -17,7 +17,7 @@
 
 **Fallback reason:** {'error_type': 'Exception', 'error_category': 'provider_rate_limit', 'message': 'The LLM provider rate limit was exceeded.'}
 
-**Observed symptom:** 2026-12-23 10:14:55 ERROR 403 permission denied for service account
+**Observed symptom:** 2026-12-23 10:14:55 ERROR unexpected failure in worker
 
 **Likely root cause:** A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.
 
@@ -30,7 +30,7 @@
 
 ## 4. Supporting Evidence
 
-- **E001 | logs**: 2026-12-23 10:14:55 ERROR 403 permission denied for service account
+- **E001 | logs**: 2026-12-23 10:14:55 ERROR unexpected failure in worker
 
 ## 5. Evidence Correlations
 
@@ -54,7 +54,22 @@ No hypotheses generated.
 - **Evidence items checked:** 1
 - **Validation issues:** []
 
-## 9. Human Approval
+## 9. Proposed Remediation (Not Applied)
+
+- **Status:** proposed_not_applied (Applied: False)
+- **Fix type:** escalate
+- **Title:** Gather missing evidence / escalate before applying any change
+- **Target repository:** warehouse-loader
+- **Target file/config:** warehouse-loader
+- **Impacted components:** warehouse-loader
+- **Proposed change:** Do not modify code or config yet. Collect missing evidence (Relevant source code or SQL; Pipeline execution history; Recent configuration and dependency information) for component 'warehouse-loader' and re-run investigation.
+- **Risks:**
+- Applying a speculative fix without root-cause proof risks masking the real fault or causing data corruption.
+- **Validation plan:**
+- Attach missing logs, metrics, or recent deployment diffs and click 'Request More Investigation'.
+- **Rollback considerations:** Not applicable — no change proposed until root cause is confirmed.
+
+## 10. Human Approval
 
 **Approval required:** Yes
 

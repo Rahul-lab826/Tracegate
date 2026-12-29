@@ -12,6 +12,7 @@ from backend.services.safety import mask_sensitive_data, detect_untrusted_instru
 from backend.agents.hypothesis_agent import build_hypotheses
 from backend.agents.rca_agent import diagnose
 from backend.agents.rca_decision_agent import select_rca_result
+from backend.agents.remediation_agent import recommend_remediation
 
 
 # 1. Define the shared workflow state
@@ -24,6 +25,7 @@ class WorkflowState(TypedDict, total=False):
     rca_engine: str
     rca_fallback_reason: str
     validation: dict
+    remediation: dict
     report: dict
     result: dict
     loop_count: int
@@ -190,6 +192,17 @@ def validation_node(state: WorkflowState):
     return {"validation": validation}
 
 
+# 5b. Remediation recommendation node (Level 2 - always non-applied)
+def remediation_node(state: WorkflowState):
+    remediation = recommend_remediation(
+        payload=state["payload"],
+        detection=state["detection"],
+        investigation=state["investigation"],
+        rca=state["rca"],
+    )
+    return {"remediation": remediation}
+
+
 # 6. Report generation node
 def report_node(state: WorkflowState):
     payload = state["payload"]
@@ -248,6 +261,7 @@ def report_node(state: WorkflowState):
         "evidence_refs": rca["evidence_refs"],
         "missing_evidence": combined_missing_evidence,
         "validation": validation,
+        "remediation": state.get("remediation", {}),
         "loops": state.get("loops", []),
         "loop_count": state.get("loop_count", 0),
         "security_flags": detect_untrusted_instructions(payload, path="incident"),
@@ -288,7 +302,7 @@ def should_loop_to_investigation(state: WorkflowState) -> str:
         and len(state.get("investigation", {}).get("missing_evidence", [])) > 0
     ):
         return "loop_investigate"
-    return "report"
+    return "remediation"
 
 
 def record_loop_node(state: WorkflowState):
@@ -313,6 +327,7 @@ builder.add_node("hypothesis", hypothesis_node)
 builder.add_node("rca", rca_node)
 builder.add_node("validation", validation_node)
 builder.add_node("record_loop", record_loop_node)
+builder.add_node("remediation", remediation_node)
 builder.add_node("report", report_node)
 
 
@@ -326,10 +341,11 @@ builder.add_conditional_edges(
     should_loop_to_investigation,
     {
         "loop_investigate": "record_loop",
-        "report": "report",
+        "remediation": "remediation",
     },
 )
 builder.add_edge("record_loop", "investigation")
+builder.add_edge("remediation", "report")
 builder.add_edge("report", END)
 # 8. Compile the graph
 nexus_graph = builder.compile()

@@ -1,9 +1,9 @@
 
 import json
-import os
 from pathlib import Path
 from datetime import datetime, timezone
 
+from backend.services.llm_client import get_llm_metadata
 from backend.services.safety import mask_sensitive_data, detect_untrusted_instructions
 
 
@@ -142,6 +142,10 @@ def generate_reports(
     hypothesis_section = "\n\n".join(hypothesis_lines)
 
     validation = report.get("validation") or {}
+    remediation = report.get("remediation") or {}
+    risk_lines = [f"- {r}" for r in remediation.get("risks", [])]
+    val_plan_lines = [f"- {v}" for v in remediation.get("validation_plan", [])]
+    impacted_str = ", ".join(remediation.get("impacted_components", [])) or "None"
 
     markdown = f"""# TraceGate — Incident Analysis Report
 
@@ -192,7 +196,22 @@ def generate_reports(
 - **Evidence items checked:** {validation.get('evidence_items_checked', 0)}
 - **Validation issues:** {validation.get('issues', [])}
 
-## 9. Human Approval
+## 9. Proposed Remediation (Not Applied)
+
+- **Status:** {remediation.get('status', 'proposed_not_applied')} (Applied: {remediation.get('applied', False)})
+- **Fix type:** {remediation.get('fix_type', 'escalate')}
+- **Title:** {remediation.get('title', 'Not available')}
+- **Target repository:** {remediation.get('target_repository', 'unspecified')}
+- **Target file/config:** {remediation.get('target_file_or_config', 'unspecified')}
+- **Impacted components:** {impacted_str}
+- **Proposed change:** {remediation.get('proposed_change', 'Not available')}
+- **Risks:**
+{chr(10).join(risk_lines) or '- None'}
+- **Validation plan:**
+{chr(10).join(val_plan_lines) or '- None'}
+- **Rollback considerations:** {remediation.get('rollback_considerations', 'Not available')}
+
+## 10. Human Approval
 
 **Approval required:** Yes
 
@@ -216,10 +235,7 @@ Human approval is required before any proposed action.
     reasoning_trace = mask_sensitive_data({
         "incident_id": incident_id,
         "generated_at": timestamp,
-        "model_metadata": {
-            "provider": "OpenRouter",
-            "model": os.getenv("OPENROUTER_MODEL", "openrouter/free"),
-        },
+        "model_metadata": get_llm_metadata(),
         "loops": report.get("loops", []),
         "loop_count": report.get("loop_count", 0),
         "security_flags": security_flags,
@@ -274,6 +290,13 @@ Human approval is required before any proposed action.
                     "unknown"
                 ),
                 "issues": validation.get("issues", [])
+            },
+            {
+                "stage": "remediation_recommendation",
+                "status": "completed",
+                "applied": False,
+                "fix_type": remediation.get("fix_type"),
+                "target_file_or_config": remediation.get("target_file_or_config"),
             }
         ],
         "read_only": True,

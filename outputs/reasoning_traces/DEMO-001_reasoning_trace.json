@@ -1,9 +1,9 @@
 {
   "incident_id": "DEMO-001",
-  "generated_at": "2026-12-23T10:04:09.183397+00:00",
+  "generated_at": "2026-12-28T15:17:45.163749+00:00",
   "model_metadata": {
-    "provider": "OpenRouter",
-    "model": "openrouter/free"
+    "provider": "Google Gemini",
+    "model": "gemini-3.5-flash-lite"
   },
   "loops": [],
   "loop_count": 0,
@@ -190,36 +190,100 @@
     {
       "stage": "root_cause_analysis",
       "status": "completed",
-      "engine": "deterministic_fallback",
-      "rca_decision": "deterministic_fallback",
-      "selected_playbook": null,
-      "llm_assessment": null,
-      "deterministic_assessment": null,
-      "competing_diagnoses": null,
-      "fallback_used": true,
-      "fallback_reason": {
-        "error_type": "TooManyRequestsResponseError",
-        "error_category": "provider_rate_limit",
-        "message": "The LLM provider rate limit was exceeded."
+      "engine": "llm_with_deterministic_check",
+      "rca_decision": "corroborated",
+      "selected_playbook": "schema_failure",
+      "llm_assessment": {
+        "diagnosis_type": "evidence_supported",
+        "symptom": "SQL execution failed during transformation build_customer_summary because column customer_id was not found (E001, E002).",
+        "likely_root_cause": "The source schema was updated to rename column customer_id to client_id (E003, E004), while the SQL transformation still referenced the removed customer_id column (E001).",
+        "causal_chain": [
+          "Source schema was updated, renaming column customer_id to client_id (E003, E004).",
+          "Transformation build_customer_summary executed a query referencing the old column customer_id (E001, E002, E005).",
+          "SQL execution failed because column customer_id was not found, causing the pipeline transformation to fail (E001, E002)."
+        ],
+        "evidence_refs": [
+          "E001",
+          "E002",
+          "E003",
+          "E004",
+          "E005",
+          "E006"
+        ],
+        "missing_evidence": [
+          "Dependency information was not supplied.",
+          "No incident metrics were supplied."
+        ],
+        "confidence": 0.85
       },
-      "diagnosis_type": "evidence_supported_schema_failure",
+      "deterministic_assessment": {
+        "playbook": "schema_failure",
+        "diagnosis_type": "evidence_supported_schema_failure",
+        "symptom": "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
+        "likely_root_cause": "The available evidence indicates that a schema change removed or renamed a column still referenced by the failing transformation.",
+        "causal_chain": [
+          "The schema comparison confirms that a column was removed.",
+          "A failure log references the removed column.",
+          "The affected transformation failed."
+        ],
+        "confidence": 0.85,
+        "evidence_refs": [
+          "E003",
+          "E001",
+          "E004"
+        ],
+        "correlations": [
+          {
+            "relationship": "Removed schema column 'customer_id' is referenced in a failure log and confirmed by schema comparison.",
+            "relationship_type": "corroborates",
+            "evidence_refs": [
+              "E001",
+              "E003"
+            ]
+          },
+          {
+            "relationship": "Removed schema column 'customer_id' appears in failure logs and reported recent changes.",
+            "relationship_type": "corroborates",
+            "evidence_refs": [
+              "E001",
+              "E004"
+            ]
+          }
+        ],
+        "missing_evidence": [
+          "Transformation SQL or source code to verify the outdated reference",
+          "Pipeline execution history to confirm the failure sequence"
+        ]
+      },
+      "competing_diagnoses": null,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "diagnosis_type": "evidence_supported",
       "confidence": 0.85,
       "evidence_refs": [
-        "E003",
         "E001",
-        "E004"
+        "E002",
+        "E003",
+        "E004",
+        "E005",
+        "E006"
       ],
       "missing_evidence": [
         "Dependency information was not supplied.",
-        "No incident metrics were supplied.",
-        "Transformation SQL or source code to verify the outdated reference",
-        "Pipeline execution history to confirm the failure sequence"
+        "No incident metrics were supplied."
       ]
     },
     {
       "stage": "evidence_validation",
       "status": "passed",
       "issues": []
+    },
+    {
+      "stage": "remediation_recommendation",
+      "status": "completed",
+      "applied": false,
+      "fix_type": "code_change",
+      "target_file_or_config": "build_customer_summary"
     }
   ],
   "read_only": true,

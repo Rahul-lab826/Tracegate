@@ -94,15 +94,15 @@ def test_confidence_normalization():
 def test_loop_back_and_unseen_class_fallback():
     payload = {
         "incident_id": "LOOP-001",
-        "title": "Permission denied on warehouse",
+        "title": "Unclassified worker failure",
         "service": "warehouse-loader",
         "observed_at": "2026-12-23T10:15:00Z",
-        "logs": ["2026-12-23 10:14:55 ERROR 403 permission denied for service account"],
+        "logs": ["2026-12-23 10:14:55 ERROR unexpected failure in worker"],
     }
     with patch("backend.workflow.graph.run_llm_rca", side_effect=Exception("Rate limit exceeded")):
         out = nexus_graph.invoke({"payload": payload})
     res = out["result"]
-    assert res["failure_class"] == "authentication_permission_failure"
+    assert res["failure_class"] == "unclassified_failure"
     assert res["loop_count"] == 1
     assert len(res["loops"]) == 1
     assert res["human_approval_required"] is True

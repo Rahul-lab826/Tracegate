@@ -1,41 +1,35 @@
+import { useState } from "react";
 
-function DetailList({ items }) {
-  if (!items?.length) return null;
-
-  return (
-    <ul className="detail-list">
-      {items.map((item, index) => (
-        <li key={index}>{item}</li>
-      ))}
-    </ul>
-  );
+function severityTone(sev) {
+  if (sev === "critical" || sev === "high") return "red";
+  if (sev === "medium") return "amber";
+  return "green";
 }
 
-export default function RcaReport({ report, loading }) {
+function approvalTone(status) {
+  if (status === "approved") return "green";
+  if (status === "rejected") return "red";
+  if (status === "more_investigation") return "blue";
+  return "amber";
+}
+
+export default function RcaReport({ report, loading, onDecision }) {
+  const [tab, setTab] = useState("summary");
+  const [comment, setComment] = useState("");
+  const [deciding, setDeciding] = useState(false);
+
   if (loading) {
     return (
-      <section className="panel report-panel loading-panel">
-        <div className="panel-overline">AI INVESTIGATION ENGINE</div>
-        <div className="loading-animation">
-          <div className="loading-orbit">
-            <span />
-          </div>
-        </div>
-        <h3>Investigating incident</h3>
-        <p>Collecting evidence and evaluating possible root causes...</p>
-
-        <div className="analysis-steps">
-          <div className="analysis-step complete">
-            <span>✓</span> Incident submitted
-          </div>
-          <div className="analysis-step active">
-            <span>◌</span> Running detection and investigation
-          </div>
-          <div className="analysis-step">
-            <span>03</span> Root cause analysis
-          </div>
-          <div className="analysis-step">
-            <span>04</span> Evidence validation
+      <section className="tg-panel">
+        <div className="tg-empty">
+          <div className="tg-spinner" style={{ width: 22, height: 22, borderTopColor: "var(--accent)", borderColor: "var(--border-strong)", margin: "0 auto" }} />
+          <h3>Investigating incident</h3>
+          <p>Running detection, read-only evidence collection, hybrid RCA, validation, and remediation proposal.</p>
+          <div className="tg-progress-list">
+            <div>1. Filtering signals &amp; classifying failure</div>
+            <div>2. Collecting logs, schemas &amp; dependencies</div>
+            <div>3. Evaluating hypotheses &amp; running hybrid RCA</div>
+            <div>4. Validating citations &amp; preparing proposal</div>
           </div>
         </div>
       </section>
@@ -44,35 +38,14 @@ export default function RcaReport({ report, loading }) {
 
   if (!report) {
     return (
-      <section className="panel report-panel empty-report" id="rca-report">
-        <div className="panel-header">
-          <div>
-            <div className="panel-overline">AI DIAGNOSTICS</div>
-            <h3>Root cause analysis</h3>
-            <p>Investigation results will appear here.</p>
-          </div>
-          <span className="step-number">02</span>
-        </div>
-
-        <div className="empty-illustration">
-          <div className="empty-circle">
-            <span>⌕</span>
-          </div>
-          <div className="empty-orbit orbit-one" />
-          <div className="empty-orbit orbit-two" />
-        </div>
-
-        <h4>Awaiting incident data</h4>
-        <p className="empty-description">
-          Select an incident bundle and run the analysis. NEXUS AI will
-          investigate the supplied evidence and generate a structured
-          diagnosis.
-        </p>
-
-        <div className="empty-features">
-          <span>01 · Detection</span>
-          <span>02 · Investigation</span>
-          <span>03 · RCA</span>
+      <section className="tg-panel">
+        <div className="tg-empty">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#52525b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto" }}>
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <h3>No active investigation</h3>
+          <p>Select a sample incident or upload a custom JSON bundle on the left, then click Run Analysis.</p>
         </div>
       </section>
     );
@@ -82,266 +55,334 @@ export default function RcaReport({ report, loading }) {
   const evidence = report.evidence || [];
   const diagnosisSupported = report.diagnosis_type === "evidence_supported";
   const validationPassed = report.validation?.is_valid;
+  const rem = report.remediation;
+
+  async function handleGate(decision) {
+    if (!onDecision) return;
+    setDeciding(true);
+    try {
+      await onDecision(decision, comment);
+    } finally {
+      setDeciding(false);
+    }
+  }
 
   return (
-    <section className="panel report-panel result-panel" id="rca-report">
-      <div className="panel-header">
-        <div>
-          <div className="panel-overline">AI DIAGNOSTICS · COMPLETED</div>
-          <h3>Root cause analysis</h3>
-          <p>{report.incident_id} · {report.summary}</p>
+    <section className="tg-panel">
+      {/* Header */}
+      <div className="tg-report-hero">
+        <div className="tg-report-top">
+          <div>
+            <div className="tg-badges">
+              <span className="tg-id">{report.incident_id}</span>
+              <span className={`tg-badge ${severityTone(report.severity)}`}>
+                {report.severity || "unknown"} severity
+              </span>
+              <span className={`tg-badge ${diagnosisSupported ? "green" : "amber"}`}>
+                {diagnosisSupported ? "Evidence supported" : "Insufficient evidence"}
+              </span>
+              <span className={`tg-badge ${validationPassed ? "green" : "amber"}`}>
+                {validationPassed ? "Validation passed" : "Needs review"}
+              </span>
+            </div>
+            <h2 className="tg-report-title">{report.summary}</h2>
+          </div>
+          <span className={`tg-badge ${approvalTone(report.approval_status)}`}>
+            {report.approval_status || "pending"}
+          </span>
         </div>
-        <span className="result-check">✓</span>
       </div>
 
-      <div className="result-status-row">
-        <span className={`diagnosis-status ${diagnosisSupported ? "supported" : "uncertain"}`}>
-          <span className="status-dot" />
-          {diagnosisSupported ? "Evidence supported" : "Insufficient evidence"}
-        </span>
-        <span className="validation-status">
-          {validationPassed ? "✓ Validation passed" : "⚠ Needs review"}
-        </span>
-      </div>
-
-      <div className="result-metrics">
-        <div>
-          <span>SEVERITY</span>
-          <strong className={`severity-value ${report.severity}`}>
-            {report.severity || "Unknown"}
-          </strong>
+      {/* Key Metrics Strip */}
+      <div className="tg-meta-strip">
+        <div className="tg-meta-cell">
+          <span>Failure class</span>
+          <strong title={report.failure_class}>{report.failure_class || "unknown"}</strong>
         </div>
-        <div>
-          <span>CONFIDENCE ESTIMATE</span>
+        <div className="tg-meta-cell">
+          <span>Affected component</span>
+          <strong title={report.first_affected_component}>{report.first_affected_component || "unknown"}</strong>
+        </div>
+        <div className="tg-meta-cell">
+          <span>Confidence estimate</span>
           <strong>{confidencePct}%</strong>
         </div>
-        <div>
-          <span>EVIDENCE ITEMS</span>
-          <strong>{evidence.length}</strong>
+        <div className="tg-meta-cell">
+          <span>Evidence collected</span>
+          <strong>{evidence.length} items</strong>
         </div>
       </div>
 
-      <div className="confidence-track">
-        <div style={{ width: `${Math.min(100, Math.max(0, confidencePct))}%` }} />
-      </div>
-      <p className="confidence-disclaimer">
-        Model-reported confidence estimate; not a calibrated probability.
-      </p>
-
-      <div className="report-divider" />
-
-      <div className="report-section">
-        <div className="report-section-heading">
-          <span className="section-icon">◎</span>
-          <h4>Incident overview</h4>
-        </div>
-        <div className="info-grid">
-          <div>
-            <span>Failure class</span>
-            <strong>{report.failure_class || "Unknown"}</strong>
-          </div>
-          <div>
-            <span>Affected component</span>
-            <strong>{report.first_affected_component || "Unknown"}</strong>
-          </div>
-        </div>
-        <p className="report-copy">{report.symptom}</p>
+      {/* Tabs */}
+      <div className="tg-tabs">
+        <button type="button" className={`tg-tab ${tab === "summary" ? "active" : ""}`} onClick={() => setTab("summary")}>
+          Summary
+        </button>
+        <button type="button" className={`tg-tab ${tab === "evidence" ? "active" : ""}`} onClick={() => setTab("evidence")}>
+          Evidence &amp; Timeline ({evidence.length})
+        </button>
+        <button type="button" className={`tg-tab ${tab === "remediation" ? "active" : ""}`} onClick={() => setTab("remediation")}>
+          Remediation
+        </button>
+        <button type="button" className={`tg-tab ${tab === "artifacts" ? "active" : ""}`} onClick={() => setTab("artifacts")}>
+          Audit &amp; Files
+        </button>
       </div>
 
-      <div className="report-section root-cause-section">
-        <div className="report-section-heading">
-          <span className="section-icon violet-icon">✳</span>
-          <h4>Likely root cause</h4>
-        </div>
-        <p className="root-cause-text">{report.likely_root_cause}</p>
-      </div>
+      {/* Tab Body */}
+      <div className="tg-tab-body">
+        {tab === "summary" && (
+          <>
+            <div>
+              <h3 className="tg-section-title">Likely root cause</h3>
+              <div className="tg-callout">{report.likely_root_cause}</div>
+            </div>
 
-      {report.causal_chain?.length > 0 && (
-        <div className="report-section">
-          <div className="report-section-heading">
-            <span className="section-icon">⌁</span>
-            <h4>Causal chain</h4>
-          </div>
-          <div className="causal-timeline">
-            {report.causal_chain.map((step, index) => (
-              <div className="causal-step" key={index}>
-                <div className="timeline-marker">{String(index + 1).padStart(2, "0")}</div>
-                <p>{step}</p>
+            {report.symptom && (
+              <div>
+                <h3 className="tg-section-title">Observed symptom</h3>
+                <p style={{ margin: 0, fontSize: 13, color: "var(--text-2)" }}>{report.symptom}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+            )}
 
-      {report.correlations?.length > 0 && (
-        <div className="report-section">
-          <div className="report-section-heading">
-            <span className="section-icon green-icon">⌘</span>
-            <h4>Evidence correlations</h4>
-          </div>
-          {report.correlations.map((correlation, index) => (
-            <div className="correlation-card" key={index}>
-              <p>{correlation.relationship}</p>
-              <div className="reference-list">
-                {correlation.evidence_refs?.map((ref) => (
-                  <span key={ref}>{ref}</span>
+            {report.causal_chain?.length > 0 && (
+              <div>
+                <h3 className="tg-section-title">Causal chain</h3>
+                <div className="tg-steps">
+                  {report.causal_chain.map((step, i) => (
+                    <div className="tg-step" key={i}>{step}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(report.llm_assessment || report.deterministic_assessment) && (
+              <div>
+                <h3 className="tg-section-title">Hybrid RCA reconciliation</h3>
+                <div className="tg-kv-grid">
+                  <div className="tg-kv">
+                    <span>Decision</span>
+                    <strong>{report.rca_decision || "unknown"}</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>Selected playbook</span>
+                    <strong>{report.selected_playbook || "None"}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {report.security_flags?.length > 0 && (
+              <div className="tg-error" style={{ marginBottom: 0 }}>
+                <div>
+                  <strong style={{ display: "block", marginBottom: 2 }}>Untrusted data flagged</strong>
+                  <span>{report.security_flags.map((f) => `${f.location}: ${f.note}`).join(" · ")}</span>
+                </div>
+              </div>
+            )}
+
+            {report.missing_evidence?.length > 0 && (
+              <div>
+                <h3 className="tg-section-title">Missing evidence</h3>
+                <ul className="tg-list">
+                  {report.missing_evidence.map((m, i) => <li key={i}>{m}</li>)}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+
+        {tab === "evidence" && (
+          <>
+            <div>
+              <h3 className="tg-section-title">Collected evidence</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {evidence.map((item) => (
+                  <div className="tg-evidence-row" key={item.evidence_id}>
+                    <span className="tg-id" style={{ alignSelf: "start" }}>{item.evidence_id}</span>
+                    <div>
+                      <div className="tg-evidence-source">{item.source}</div>
+                      <p className="tg-evidence-detail">{item.detail}</p>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
-          ))}
-        </div>
-      )}
 
-      <div className="report-section">
-        <div className="report-section-heading">
-          <span className="section-icon">▤</span>
-          <h4>Collected evidence</h4>
-          <span className="count-tag">{evidence.length}</span>
-        </div>
-        <div className="evidence-list">
-          {evidence.map((item) => (
-            <div className="evidence-item" key={item.evidence_id}>
-              <span className="evidence-id">{item.evidence_id}</span>
+            {report.timeline?.length > 0 && (
               <div>
-                <span className="evidence-source">{item.source}</span>
-                <p>{item.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {report.hypotheses?.length > 0 && (
-        <div className="report-section">
-          <div className="report-section-heading">
-            <span className="section-icon">❖</span>
-            <h4>Hypothesis evaluation</h4>
-            <span className="count-tag">{report.hypotheses.length}</span>
-          </div>
-          {report.hypotheses.map((hyp, index) => (
-            <div className="correlation-card" key={hyp.hypothesis_id || index}>
-              <p>
-                <strong>{hyp.hypothesis_id || `H${index + 1}`}</strong> ({hyp.status || "unverified"}): {hyp.hypothesis}
-              </p>
-              {hyp.verification_note && (
-                <p className="confidence-disclaimer">{hyp.verification_note}</p>
-              )}
-              {hyp.supporting_evidence_refs?.length > 0 && (
-                <div className="reference-list">
-                  {hyp.supporting_evidence_refs.map((ref) => (
-                    <span key={ref}>{ref}</span>
+                <h3 className="tg-section-title">Incident timeline</h3>
+                <div className="tg-steps">
+                  {report.timeline.map((item, i) => (
+                    <div className="tg-step" key={i}>
+                      <span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--text-3)", marginRight: 8 }}>
+                        {item.timestamp}
+                      </span>
+                      <span style={{ color: "var(--text)" }}>{item.event}</span>
+                    </div>
                   ))}
                 </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {(report.llm_assessment || report.deterministic_assessment) && (
-        <div className="report-section">
-          <div className="report-section-heading">
-            <span className="section-icon violet-icon">⇄</span>
-            <h4>Hybrid RCA comparison</h4>
-          </div>
-          <div className="info-grid">
-            <div>
-              <span>RCA decision</span>
-              <strong>{report.rca_decision || "unknown"}</strong>
-            </div>
-            <div>
-              <span>Selected playbook</span>
-              <strong>{report.selected_playbook || "None"}</strong>
-            </div>
-          </div>
-          {report.llm_assessment && (
-            <div className="correlation-card">
-              <p><strong>LLM assessment ({report.llm_assessment.diagnosis_type || "n/a"}):</strong> {report.llm_assessment.likely_root_cause || "Not available"}</p>
-            </div>
-          )}
-          {report.deterministic_assessment && (
-            <div className="correlation-card">
-              <p><strong>Deterministic playbook ({report.deterministic_assessment.playbook || report.deterministic_assessment.status || "n/a"}):</strong> {report.deterministic_assessment.diagnosis?.likely_root_cause || report.deterministic_assessment.likely_root_cause || "No deterministic diagnosis"}</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {report.timeline?.length > 0 && (
-        <div className="report-section">
-          <div className="report-section-heading">
-            <span className="section-icon">◷</span>
-            <h4>Incident timeline</h4>
-            <span className="count-tag">{report.timeline.length}</span>
-          </div>
-          <div className="causal-timeline">
-            {report.timeline.map((item, index) => (
-              <div className="causal-step" key={index}>
-                <div className="timeline-marker">{String(index + 1).padStart(2, "0")}</div>
-                <p><strong>{item.timestamp}</strong> [{item.source}] — {item.event}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+            )}
 
-      {report.security_flags?.length > 0 && (
-        <div className="report-section missing-section">
-          <div className="report-section-heading">
-            <span className="section-icon amber-icon">!</span>
-            <h4>Untrusted data flags</h4>
-          </div>
-          <DetailList items={report.security_flags.map((f) => `${f.location}: ${f.note}`)} />
-        </div>
-      )}
+            {report.hypotheses?.length > 0 && (
+              <div>
+                <h3 className="tg-section-title">Hypotheses evaluated</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {report.hypotheses.map((h, i) => (
+                    <div className="tg-kv" key={h.hypothesis_id || i}>
+                      <span>{h.hypothesis_id || `H${i + 1}`} · {h.status}</span>
+                      <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-2)" }}>{h.hypothesis}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
 
-      {report.missing_evidence?.length > 0 && (
-        <div className="report-section missing-section">
-          <div className="report-section-heading">
-            <span className="section-icon amber-icon">!</span>
-            <h4>Missing evidence</h4>
-          </div>
-          <DetailList items={report.missing_evidence} />
-        </div>
-      )}
+        {tab === "remediation" && (
+          <>
+            {rem ? (
+              <>
+                <div className="tg-kv-grid">
+                  <div className="tg-kv">
+                    <span>Status</span>
+                    <strong style={{ color: "#fbbf24" }}>Proposed (Not Applied)</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>Fix type</span>
+                    <strong>{rem.fix_type}</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>Target repository</span>
+                    <strong>{rem.target_repository}</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>Target file / config</span>
+                    <strong>{rem.target_file_or_config}</strong>
+                  </div>
+                </div>
 
-      <div className="approval-card">
-        <div>
-          <span className="approval-icon">◇</span>
-          <div>
-            <strong>Human review required</strong>
-            <p>No remediation has been executed.</p>
-          </div>
-        </div>
-        <span className="pending-tag">{report.approval_status || "pending"}</span>
+                <div>
+                  <h3 className="tg-section-title">{rem.title}</h3>
+                  <div className="tg-callout">{rem.proposed_change}</div>
+                </div>
+
+                {rem.impacted_components?.length > 0 && (
+                  <div>
+                    <h3 className="tg-section-title">Impacted components</h3>
+                    <div className="tg-badges">
+                      {rem.impacted_components.map((c) => <span className="tg-id" key={c}>{c}</span>)}
+                    </div>
+                  </div>
+                )}
+
+                {rem.risks?.length > 0 && (
+                  <div>
+                    <h3 className="tg-section-title">Risks</h3>
+                    <ul className="tg-list">
+                      {rem.risks.map((r, i) => <li key={i}>{r}</li>)}
+                    </ul>
+                  </div>
+                )}
+
+                {rem.validation_plan?.length > 0 && (
+                  <div>
+                    <h3 className="tg-section-title">Validation plan</h3>
+                    <ul className="tg-list">
+                      {rem.validation_plan.map((v, i) => <li key={i}>{v}</li>)}
+                    </ul>
+                  </div>
+                )}
+
+                <div>
+                  <h3 className="tg-section-title">Rollback considerations</h3>
+                  <p style={{ margin: 0, fontSize: 13, color: "var(--text-2)" }}>{rem.rollback_considerations}</p>
+                </div>
+              </>
+            ) : (
+              <p style={{ margin: 0, color: "var(--text-3)" }}>No remediation data available.</p>
+            )}
+          </>
+        )}
+
+        {tab === "artifacts" && (
+          <>
+            {report.generated_files && (
+              <div>
+                <h3 className="tg-section-title">Generated outputs</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {Object.entries(report.generated_files).map(([k, path]) => (
+                    <div className="tg-kv" key={k}>
+                      <span>{k.replaceAll("_", " ")}</span>
+                      <strong>{path}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {report.loops?.length > 0 && (
+              <div>
+                <h3 className="tg-section-title">Recorded investigation loops ({report.loops.length})</h3>
+                <ul className="tg-list">
+                  {report.loops.map((l, i) => (
+                    <li key={i}>
+                      Loop {l.loop_number}: {l.from_stage} → {l.to_stage} ({l.reason})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
-      {report.generated_files && (
-        <div className="generated-files">
-          <h4>Generated reports</h4>
-          {Object.entries(report.generated_files).map(([key, path]) => (
-            <div className="file-row" key={key}>
-              <span>▤</span>
-              <div>
-                <strong>{key.replaceAll("_", " ")}</strong>
-                <p>{path}</p>
-              </div>
+      {/* Persistent Human Approval Gate */}
+      <div className="tg-gate-box">
+        <div className="tg-gate-head">
+          <div>
+            <strong>Human approval gate</strong>
+            <p>
+              {report.human_decision
+                ? `Decision recorded: '${report.human_decision.decision}' by ${report.human_decision.reviewer}. No automated changes were applied.`
+                : "Review the diagnosis and proposed fix before approving, rejecting, or requesting more investigation."}
+            </p>
+          </div>
+          <span className={`tg-badge ${approvalTone(report.approval_status)}`}>
+            {report.approval_status || "pending"}
+          </span>
+        </div>
+
+        {onDecision && (
+          <>
+            <input
+              type="text"
+              className="tg-input"
+              placeholder="Add an optional reviewer comment..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+            <div className="tg-gate-actions">
+              <button type="button" className="tg-btn-decision approve" disabled={deciding} onClick={() => handleGate("approved")}>
+                Approve
+              </button>
+              <button type="button" className="tg-btn-decision investigate" disabled={deciding} onClick={() => handleGate("more_investigation")}>
+                Request more investigation
+              </button>
+              <button type="button" className="tg-btn-decision reject" disabled={deciding} onClick={() => handleGate("rejected")}>
+                Reject
+              </button>
             </div>
-          ))}
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
-      {report.validation?.validation_scope && (
-        <p className="validation-disclaimer">
-          Validation scope: {report.validation.validation_scope}
-        </p>
-      )}
-
-      {report.read_only_notice && (
-        <div className="readonly-notice">
-          ◈ {report.read_only_notice}
-        </div>
-      )}
+      <div className="tg-footer-note">
+        <span>{report.read_only_notice || "Analysis only. No changes have been applied."}</span>
+        <span>Structural validation only</span>
+      </div>
     </section>
   );
 }

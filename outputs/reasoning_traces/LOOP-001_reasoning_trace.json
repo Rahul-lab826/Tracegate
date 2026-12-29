@@ -1,6 +1,6 @@
 {
   "incident_id": "LOOP-001",
-  "generated_at": "2026-12-23T10:07:11.935074+00:00",
+  "generated_at": "2026-12-28T14:44:48.734185+00:00",
   "model_metadata": {
     "provider": "OpenRouter",
     "model": "openrouter/free"
@@ -26,10 +26,10 @@
       "status": "completed",
       "result": {
         "is_incident": true,
-        "failure_class": "authentication_permission_failure",
+        "failure_class": "unclassified_failure",
         "severity": "medium",
         "severity_basis": "General failure indicators found in logs",
-        "first_affected_component": "account"
+        "first_affected_component": "warehouse-loader"
       }
     },
     {
@@ -52,7 +52,7 @@
         {
           "timestamp": "2026-12-23 10:14:55",
           "source": "logs",
-          "event": "2026-12-23 10:14:55 ERROR 403 permission denied for service account",
+          "event": "2026-12-23 10:14:55 ERROR unexpected failure in worker",
           "evidence_refs": [
             "E001"
           ]
@@ -60,7 +60,7 @@
         {
           "timestamp": "2026-12-23T10:15:00Z",
           "source": "incident_observation",
-          "event": "Incident observed: Permission denied on warehouse",
+          "event": "Incident observed: Unclassified worker failure",
           "evidence_refs": []
         }
       ],
@@ -111,6 +111,13 @@
       "stage": "evidence_validation",
       "status": "passed",
       "issues": []
+    },
+    {
+      "stage": "remediation_recommendation",
+      "status": "completed",
+      "applied": false,
+      "fix_type": "escalate",
+      "target_file_or_config": "warehouse-loader"
     }
   ],
   "read_only": true,

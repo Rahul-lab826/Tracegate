@@ -1,4 +1,4 @@
-# NEXUS AI — Incident Analysis Report
+# TraceGate — Incident Analysis Report
 
 ## 1. Incident Summary
 
@@ -13,11 +13,9 @@
 
 **Diagnosis:** evidence_supported
 
-**RCA engine:** deterministic_fallback
+**RCA engine:** llm_with_deterministic_check
 
-**Fallback reason:** {'error_type': 'TooManyRequestsResponseError', 'error_category': 'provider_rate_limit', 'message': 'The LLM provider rate limit was exceeded.'}
-
-**Observed symptom:** 2026-12-22 10:15:00 ERROR HTTP 429 Too Many Requests from external inventory API
+**Observed symptom:** External API requests were rejected with HTTP 429 Too Many Requests.
 
 **Likely root cause:** The external API dependency associated with inventory_sync rejected requests because its rate limit was reached. The underlying reason for reaching the limit has not been established.
 
@@ -25,10 +23,10 @@
 
 ## 3. Causal Chain
 
-1. The affected process sent requests to an external API.
+1. The process associated with inventory_sync sent requests to the external API.
 2. The API returned HTTP 429 Too Many Requests.
-3. Additional evidence identified rate limiting.
-4. The rejected requests contributed to the observed failure.
+3. Additional evidence indicated that requests were rate-limited.
+4. The rejected requests contributed to the observed task failure.
 
 ## 4. Supporting Evidence
 
@@ -60,9 +58,10 @@
 
 - Dependency information was not supplied.
 - No recent deployment information was supplied
-- Request volume compared with the API rate-limit threshold
-- External API quota and rate-limit configuration
-- Provider-side usage and rate-limit policy information
+- Baseline metrics or thresholds to confirm the anomaly.
+- Request volume compared with the API rate-limit threshold.
+- External API quota and rate-limit configuration.
+- Provider-side rate-limit policy and usage information.
 
 ## 8. Validation
 
@@ -70,7 +69,24 @@
 - **Evidence items checked:** 7
 - **Validation issues:** []
 
-## 9. Human Approval
+## 9. Proposed Remediation (Not Applied)
+
+- **Status:** proposed_not_applied (Applied: False)
+- **Fix type:** configuration_change
+- **Title:** Throttle request concurrency and enable exponential backoff
+- **Target repository:** inventory-sync-service
+- **Target file/config:** inventory_sync
+- **Impacted components:** inventory_sync
+- **Proposed change:** Reduce client request concurrency / batch size and configure bounded exponential backoff with jitter on HTTP 429 / 5xx responses.
+- **Risks:**
+- Lower concurrency may increase end-to-end sync latency during peak windows.
+- Excessive retries without jitter can prolong upstream rate-limit windows.
+- **Validation plan:**
+- Replay a small batch in staging and confirm HTTP 429 rate drops to zero.
+- Monitor API latency and retry-budget metrics after human approval.
+- **Rollback considerations:** Restore the previous client rate/concurrency configuration if throughput degrades below SLA.
+
+## 10. Human Approval
 
 **Approval required:** Yes
 

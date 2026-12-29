@@ -8,18 +8,60 @@
   "detection_basis": "Failure indicators found in supplied logs/alerts",
   "summary": "Daily inventory processing pipeline failed",
   "diagnosis_type": "insufficient_evidence",
-  "rca_decision": "deterministic_fallback",
+  "rca_decision": "llm_only",
   "selected_playbook": null,
   "competing_diagnoses": null,
-  "llm_assessment": null,
-  "deterministic_assessment": null,
-  "symptom": "2026-12-21 10:30:00 ERROR Pipeline failed during task execution",
-  "likely_root_cause": "A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.",
+  "llm_assessment": {
+    "diagnosis_type": "insufficient_evidence",
+    "symptom": "The daily inventory processing pipeline failed during the execution of the inventory_aggregation task.",
+    "likely_root_cause": "The underlying root cause cannot be determined because the available evidence only shows the failure symptom without detailing why the task failed.",
+    "causal_chain": [
+      "Pipeline execution started",
+      "Pipeline failed during task execution",
+      "Task inventory_aggregation failed"
+    ],
+    "evidence_refs": [
+      "E001",
+      "E002",
+      "E003",
+      "E004"
+    ],
+    "missing_evidence": [
+      "Dependency information was not supplied.",
+      "No incident metrics were supplied.",
+      "Detailed error messages or stack traces explaining why the inventory_aggregation task failed."
+    ],
+    "confidence": 0.3
+  },
+  "deterministic_assessment": {
+    "playbook": null,
+    "diagnosis_type": "insufficient_evidence",
+    "symptom": "2026-12-21 10:30:00 ERROR Pipeline failed during task execution",
+    "likely_root_cause": "A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.",
+    "causal_chain": [
+      "The supplied logs contain failure indicators.",
+      "Additional evidence is needed to identify the cause."
+    ],
+    "confidence": 0.4,
+    "evidence_refs": [
+      "E001",
+      "E002"
+    ],
+    "correlations": [],
+    "missing_evidence": [
+      "Relevant source code or SQL",
+      "Pipeline execution history",
+      "Recent configuration and dependency information"
+    ]
+  },
+  "symptom": "The daily inventory processing pipeline failed during the execution of the inventory_aggregation task.",
+  "likely_root_cause": "The underlying root cause cannot be determined because the available evidence only shows the failure symptom without detailing why the task failed.",
   "causal_chain": [
-    "The supplied logs contain failure indicators.",
-    "Additional evidence is needed to identify the cause."
+    "Pipeline execution started",
+    "Pipeline failed during task execution",
+    "Task inventory_aggregation failed"
   ],
-  "confidence": 0.4,
+  "confidence": 0.3,
   "evidence": [
     {
       "evidence_id": "E001",
@@ -112,14 +154,14 @@
   "hypotheses": [],
   "evidence_refs": [
     "E001",
-    "E002"
+    "E002",
+    "E003",
+    "E004"
   ],
   "missing_evidence": [
     "Dependency information was not supplied.",
     "No incident metrics were supplied.",
-    "Relevant source code or SQL",
-    "Pipeline execution history",
-    "Recent configuration and dependency information"
+    "Detailed error messages or stack traces explaining why the inventory_aggregation task failed."
   ],
   "validation": {
     "is_valid": true,
@@ -134,6 +176,31 @@
     "issues": [],
     "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
   },
+  "remediation": {
+    "status": "proposed_not_applied",
+    "applied": false,
+    "fix_type": "escalate",
+    "title": "Gather missing evidence / escalate before applying any change",
+    "target_repository": "inventory-processing",
+    "target_file_or_config": "inventory_aggregation",
+    "proposed_change": "Do not modify code or config yet. Collect missing evidence (Dependency information was not supplied.; No incident metrics were supplied.; Detailed error messages or stack traces explaining why the inventory_aggregation task failed.) for component 'inventory_aggregation' and re-run investigation.",
+    "risks": [
+      "Applying a speculative fix without root-cause proof risks masking the real fault or causing data corruption."
+    ],
+    "impacted_components": [
+      "inventory_aggregation"
+    ],
+    "validation_plan": [
+      "Attach missing logs, metrics, or recent deployment diffs and click 'Request More Investigation'."
+    ],
+    "rollback_considerations": "Not applicable — no change proposed until root cause is confirmed.",
+    "evidence_refs": [
+      "E001",
+      "E002",
+      "E003",
+      "E004"
+    ]
+  },
   "loops": [
     {
       "loop_number": 1,
@@ -141,22 +208,18 @@
       "to_stage": "investigation",
       "reason": "Diagnosis returned insufficient_evidence; re-checking investigation evidence.",
       "missing_evidence": [
-        "Relevant source code or SQL",
-        "Pipeline execution history",
-        "Recent configuration and dependency information"
+        "Dependency information was not supplied.",
+        "No incident metrics were supplied.",
+        "Detailed error stack traces or logs explaining why the task failed are missing."
       ]
     }
   ],
   "loop_count": 1,
   "security_flags": [],
   "read_only_notice": "Analysis only. No changes have been applied.",
-  "rca_engine": "deterministic_fallback",
-  "fallback_reason": {
-    "error_type": "TooManyRequestsResponseError",
-    "error_category": "provider_rate_limit",
-    "message": "The LLM provider rate limit was exceeded."
-  },
-  "generated_at": "2026-12-23T10:04:16.264649+00:00",
+  "rca_engine": "llm_with_deterministic_check",
+  "fallback_reason": null,
+  "generated_at": "2026-12-28T15:17:55.418153+00:00",
   "human_approval_required": true,
   "approval_status": "pending"
 }

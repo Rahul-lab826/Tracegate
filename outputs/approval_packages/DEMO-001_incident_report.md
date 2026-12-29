@@ -1,4 +1,4 @@
-# NEXUS AI — Incident Analysis Report
+# TraceGate — Incident Analysis Report
 
 ## 1. Incident Summary
 
@@ -11,23 +11,21 @@
 
 ## 2. Root Cause Analysis
 
-**Diagnosis:** evidence_supported_schema_failure
+**Diagnosis:** evidence_supported
 
-**RCA engine:** deterministic_fallback
+**RCA engine:** llm_with_deterministic_check
 
-**Fallback reason:** {'error_type': 'TooManyRequestsResponseError', 'error_category': 'provider_rate_limit', 'message': 'The LLM provider rate limit was exceeded.'}
+**Observed symptom:** SQL execution failed during transformation build_customer_summary because column customer_id was not found (E001, E002).
 
-**Observed symptom:** 2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found
-
-**Likely root cause:** The available evidence indicates that a schema change removed or renamed a column still referenced by the failing transformation.
+**Likely root cause:** The source schema was updated to rename column customer_id to client_id (E003, E004), while the SQL transformation still referenced the removed customer_id column (E001).
 
 **Confidence score:** 0.85
 
 ## 3. Causal Chain
 
-1. The schema comparison confirms that a column was removed.
-2. A failure log references the removed column.
-3. The affected transformation failed.
+1. Source schema was updated, renaming column customer_id to client_id (E003, E004).
+2. Transformation build_customer_summary executed a query referencing the old column customer_id (E001, E002, E005).
+3. SQL execution failed because column customer_id was not found, causing the pipeline transformation to fail (E001, E002).
 
 ## 4. Supporting Evidence
 
@@ -69,8 +67,6 @@
 
 - Dependency information was not supplied.
 - No incident metrics were supplied.
-- Transformation SQL or source code to verify the outdated reference
-- Pipeline execution history to confirm the failure sequence
 
 ## 8. Validation
 
@@ -78,7 +74,24 @@
 - **Evidence items checked:** 6
 - **Validation issues:** []
 
-## 9. Human Approval
+## 9. Proposed Remediation (Not Applied)
+
+- **Status:** proposed_not_applied (Applied: False)
+- **Fix type:** code_change
+- **Title:** Align downstream transformation with updated source schema
+- **Target repository:** customer-analytics-pipeline
+- **Target file/config:** build_customer_summary
+- **Impacted components:** build_customer_summary
+- **Proposed change:** Update references in 'build_customer_summary' from removed column(s) ['customer_id'] to current schema column(s) ['client_id'] (proposed only — not applied).
+- **Risks:**
+- Downstream tables or BI dashboards may experience temporary column-name drift if contracts are not versioned.
+- Backfilling historical partitions may be required if partial rows were dropped.
+- **Validation plan:**
+- Run schema-contract and SQL dry-run tests in staging against the latest source schema.
+- Verify row counts and non-null key checks on the affected target table.
+- **Rollback considerations:** Revert the transformation commit or re-enable the previous schema view alias if downstream consumers break.
+
+## 10. Human Approval
 
 **Approval required:** Yes
 

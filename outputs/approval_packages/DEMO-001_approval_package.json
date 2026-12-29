@@ -7,18 +7,78 @@
   "first_affected_component": "build_customer_summary",
   "detection_basis": "Failure indicators found in supplied logs/alerts",
   "summary": "Daily customer analytics pipeline failed",
-  "diagnosis_type": "evidence_supported_schema_failure",
-  "rca_decision": "deterministic_fallback",
-  "selected_playbook": null,
+  "diagnosis_type": "evidence_supported",
+  "rca_decision": "corroborated",
+  "selected_playbook": "schema_failure",
   "competing_diagnoses": null,
-  "llm_assessment": null,
-  "deterministic_assessment": null,
-  "symptom": "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
-  "likely_root_cause": "The available evidence indicates that a schema change removed or renamed a column still referenced by the failing transformation.",
+  "llm_assessment": {
+    "diagnosis_type": "evidence_supported",
+    "symptom": "SQL execution failed during transformation build_customer_summary because column customer_id was not found (E001, E002).",
+    "likely_root_cause": "The source schema was updated to rename column customer_id to client_id (E003, E004), while the SQL transformation still referenced the removed customer_id column (E001).",
+    "causal_chain": [
+      "Source schema was updated, renaming column customer_id to client_id (E003, E004).",
+      "Transformation build_customer_summary executed a query referencing the old column customer_id (E001, E002, E005).",
+      "SQL execution failed because column customer_id was not found, causing the pipeline transformation to fail (E001, E002)."
+    ],
+    "evidence_refs": [
+      "E001",
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E006"
+    ],
+    "missing_evidence": [
+      "Dependency information was not supplied.",
+      "No incident metrics were supplied."
+    ],
+    "confidence": 0.85
+  },
+  "deterministic_assessment": {
+    "playbook": "schema_failure",
+    "diagnosis_type": "evidence_supported_schema_failure",
+    "symptom": "2026-12-21 09:14:58 ERROR SQL execution failed: column customer_id not found",
+    "likely_root_cause": "The available evidence indicates that a schema change removed or renamed a column still referenced by the failing transformation.",
+    "causal_chain": [
+      "The schema comparison confirms that a column was removed.",
+      "A failure log references the removed column.",
+      "The affected transformation failed."
+    ],
+    "confidence": 0.85,
+    "evidence_refs": [
+      "E003",
+      "E001",
+      "E004"
+    ],
+    "correlations": [
+      {
+        "relationship": "Removed schema column 'customer_id' is referenced in a failure log and confirmed by schema comparison.",
+        "relationship_type": "corroborates",
+        "evidence_refs": [
+          "E001",
+          "E003"
+        ]
+      },
+      {
+        "relationship": "Removed schema column 'customer_id' appears in failure logs and reported recent changes.",
+        "relationship_type": "corroborates",
+        "evidence_refs": [
+          "E001",
+          "E004"
+        ]
+      }
+    ],
+    "missing_evidence": [
+      "Transformation SQL or source code to verify the outdated reference",
+      "Pipeline execution history to confirm the failure sequence"
+    ]
+  },
+  "symptom": "SQL execution failed during transformation build_customer_summary because column customer_id was not found (E001, E002).",
+  "likely_root_cause": "The source schema was updated to rename column customer_id to client_id (E003, E004), while the SQL transformation still referenced the removed customer_id column (E001).",
   "causal_chain": [
-    "The schema comparison confirms that a column was removed.",
-    "A failure log references the removed column.",
-    "The affected transformation failed."
+    "Source schema was updated, renaming column customer_id to client_id (E003, E004).",
+    "Transformation build_customer_summary executed a query referencing the old column customer_id (E001, E002, E005).",
+    "SQL execution failed because column customer_id was not found, causing the pipeline transformation to fail (E001, E002)."
   ],
   "confidence": 0.85,
   "evidence": [
@@ -237,15 +297,16 @@
     }
   ],
   "evidence_refs": [
-    "E003",
     "E001",
-    "E004"
+    "E002",
+    "E003",
+    "E004",
+    "E005",
+    "E006"
   ],
   "missing_evidence": [
     "Dependency information was not supplied.",
-    "No incident metrics were supplied.",
-    "Transformation SQL or source code to verify the outdated reference",
-    "Pipeline execution history to confirm the failure sequence"
+    "No incident metrics were supplied."
   ],
   "validation": {
     "is_valid": true,
@@ -262,17 +323,42 @@
     "issues": [],
     "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
   },
+  "remediation": {
+    "status": "proposed_not_applied",
+    "applied": false,
+    "fix_type": "code_change",
+    "title": "Align downstream transformation with updated source schema",
+    "target_repository": "customer-analytics-pipeline",
+    "target_file_or_config": "build_customer_summary",
+    "proposed_change": "Update references in 'build_customer_summary' from removed column(s) ['customer_id'] to current schema column(s) ['client_id'] (proposed only — not applied).",
+    "risks": [
+      "Downstream tables or BI dashboards may experience temporary column-name drift if contracts are not versioned.",
+      "Backfilling historical partitions may be required if partial rows were dropped."
+    ],
+    "impacted_components": [
+      "build_customer_summary"
+    ],
+    "validation_plan": [
+      "Run schema-contract and SQL dry-run tests in staging against the latest source schema.",
+      "Verify row counts and non-null key checks on the affected target table."
+    ],
+    "rollback_considerations": "Revert the transformation commit or re-enable the previous schema view alias if downstream consumers break.",
+    "evidence_refs": [
+      "E001",
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E006"
+    ]
+  },
   "loops": [],
   "loop_count": 0,
   "security_flags": [],
   "read_only_notice": "Analysis only. No changes have been applied.",
-  "rca_engine": "deterministic_fallback",
-  "fallback_reason": {
-    "error_type": "TooManyRequestsResponseError",
-    "error_category": "provider_rate_limit",
-    "message": "The LLM provider rate limit was exceeded."
-  },
-  "generated_at": "2026-12-23T10:04:09.183397+00:00",
+  "rca_engine": "llm_with_deterministic_check",
+  "fallback_reason": null,
+  "generated_at": "2026-12-28T15:17:45.163749+00:00",
   "human_approval_required": true,
   "approval_status": "pending"
 }

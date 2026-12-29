@@ -8,18 +8,75 @@
   "detection_basis": "Failure indicators found in supplied logs/alerts",
   "summary": "External inventory API requests are failing",
   "diagnosis_type": "evidence_supported",
-  "rca_decision": "deterministic_fallback",
-  "selected_playbook": null,
+  "rca_decision": "corroborated",
+  "selected_playbook": "api_rate_limit_failure",
   "competing_diagnoses": null,
-  "llm_assessment": null,
-  "deterministic_assessment": null,
-  "symptom": "2026-12-22 10:15:00 ERROR HTTP 429 Too Many Requests from external inventory API",
+  "llm_assessment": {
+    "diagnosis_type": "evidence_supported",
+    "symptom": "External API requests were rejected with HTTP 429 Too Many Requests.",
+    "likely_root_cause": "The external API dependency associated with inventory_sync rejected requests because its rate limit was reached. The underlying reason for reaching the limit has not been established.",
+    "causal_chain": [
+      "The process associated with inventory_sync sent requests to the external API.",
+      "The API returned HTTP 429 Too Many Requests.",
+      "Additional evidence indicated that requests were rate-limited.",
+      "The rejected requests contributed to the observed task failure."
+    ],
+    "evidence_refs": [
+      "E001",
+      "E006",
+      "E002"
+    ],
+    "missing_evidence": [
+      "Dependency information was not supplied.",
+      "No recent deployment information was supplied.",
+      "Baseline metrics or thresholds to confirm the anomaly.",
+      "Request volume compared with the API rate-limit threshold.",
+      "External API quota and rate-limit configuration.",
+      "Provider-side rate-limit policy and usage information."
+    ],
+    "confidence": 0.8
+  },
+  "deterministic_assessment": {
+    "playbook": "api_rate_limit_failure",
+    "diagnosis_type": "evidence_supported",
+    "symptom": "2026-12-22 10:15:00 ERROR HTTP 429 Too Many Requests from external inventory API",
+    "likely_root_cause": "The external API dependency associated with inventory_sync rejected requests because its rate limit was reached. The underlying reason for reaching the limit has not been established.",
+    "causal_chain": [
+      "The affected process sent requests to an external API.",
+      "The API returned HTTP 429 Too Many Requests.",
+      "Additional evidence identified rate limiting.",
+      "The rejected requests contributed to the observed failure."
+    ],
+    "confidence": 0.8,
+    "evidence_refs": [
+      "E001",
+      "E006",
+      "E002"
+    ],
+    "correlations": [
+      {
+        "relationship": "API failure logs and HTTP 429 metric corroborate an API rate-limit response.",
+        "relationship_type": "corroborates",
+        "evidence_refs": [
+          "E001",
+          "E002",
+          "E006"
+        ]
+      }
+    ],
+    "missing_evidence": [
+      "Request volume compared with the API rate-limit threshold",
+      "External API quota and rate-limit configuration",
+      "Provider-side usage and rate-limit policy information"
+    ]
+  },
+  "symptom": "External API requests were rejected with HTTP 429 Too Many Requests.",
   "likely_root_cause": "The external API dependency associated with inventory_sync rejected requests because its rate limit was reached. The underlying reason for reaching the limit has not been established.",
   "causal_chain": [
-    "The affected process sent requests to an external API.",
+    "The process associated with inventory_sync sent requests to the external API.",
     "The API returned HTTP 429 Too Many Requests.",
-    "Additional evidence identified rate limiting.",
-    "The rejected requests contributed to the observed failure."
+    "Additional evidence indicated that requests were rate-limited.",
+    "The rejected requests contributed to the observed task failure."
   ],
   "confidence": 0.8,
   "evidence": [
@@ -208,9 +265,10 @@
   "missing_evidence": [
     "Dependency information was not supplied.",
     "No recent deployment information was supplied",
-    "Request volume compared with the API rate-limit threshold",
-    "External API quota and rate-limit configuration",
-    "Provider-side usage and rate-limit policy information"
+    "Baseline metrics or thresholds to confirm the anomaly.",
+    "Request volume compared with the API rate-limit threshold.",
+    "External API quota and rate-limit configuration.",
+    "Provider-side rate-limit policy and usage information."
   ],
   "validation": {
     "is_valid": true,
@@ -228,17 +286,39 @@
     "issues": [],
     "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
   },
+  "remediation": {
+    "status": "proposed_not_applied",
+    "applied": false,
+    "fix_type": "configuration_change",
+    "title": "Throttle request concurrency and enable exponential backoff",
+    "target_repository": "inventory-sync-service",
+    "target_file_or_config": "inventory_sync",
+    "proposed_change": "Reduce client request concurrency / batch size and configure bounded exponential backoff with jitter on HTTP 429 / 5xx responses.",
+    "risks": [
+      "Lower concurrency may increase end-to-end sync latency during peak windows.",
+      "Excessive retries without jitter can prolong upstream rate-limit windows."
+    ],
+    "impacted_components": [
+      "inventory_sync"
+    ],
+    "validation_plan": [
+      "Replay a small batch in staging and confirm HTTP 429 rate drops to zero.",
+      "Monitor API latency and retry-budget metrics after human approval."
+    ],
+    "rollback_considerations": "Restore the previous client rate/concurrency configuration if throughput degrades below SLA.",
+    "evidence_refs": [
+      "E001",
+      "E006",
+      "E002"
+    ]
+  },
   "loops": [],
   "loop_count": 0,
   "security_flags": [],
   "read_only_notice": "Analysis only. No changes have been applied.",
-  "rca_engine": "deterministic_fallback",
-  "fallback_reason": {
-    "error_type": "TooManyRequestsResponseError",
-    "error_category": "provider_rate_limit",
-    "message": "The LLM provider rate limit was exceeded."
-  },
-  "generated_at": "2026-12-23T10:04:21.986420+00:00",
+  "rca_engine": "llm_with_deterministic_check",
+  "fallback_reason": null,
+  "generated_at": "2026-12-29T08:15:09.479730+00:00",
   "human_approval_required": true,
   "approval_status": "pending"
 }

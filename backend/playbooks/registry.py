@@ -65,6 +65,10 @@ from backend.playbooks.schema_playbook import diagnose_schema_failure
 from backend.playbooks.api_rate_limit_playbook import (
     diagnose_api_rate_limit_failure
 )
+from backend.playbooks.extended_playbooks import (
+    EXTENDED_PLAYBOOK_SPECS,
+    make_class_diagnoser,
+)
 from backend.playbooks.pipeline_failure_playbook import (
     diagnose_pipeline_failure
 )
@@ -95,6 +99,17 @@ register_playbook(
         "has_supported_hypothesis"
     ]
 )
+
+for _failure_class in EXTENDED_PLAYBOOK_SPECS:
+    register_playbook(
+        name=_failure_class,
+        diagnose=make_class_diagnoser(_failure_class),
+        arguments=[
+            "evidence",
+            "detection",
+            "refs_for",
+        ],
+    )
 
 register_playbook(
     name="pipeline_failure",

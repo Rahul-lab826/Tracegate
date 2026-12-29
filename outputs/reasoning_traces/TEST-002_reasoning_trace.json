@@ -1,9 +1,9 @@
 {
   "incident_id": "TEST-002",
-  "generated_at": "2026-12-23T10:04:16.264649+00:00",
+  "generated_at": "2026-12-28T15:17:55.418153+00:00",
   "model_metadata": {
-    "provider": "OpenRouter",
-    "model": "openrouter/free"
+    "provider": "Google Gemini",
+    "model": "gemini-3.5-flash-lite"
   },
   "loops": [
     {
@@ -12,9 +12,9 @@
       "to_stage": "investigation",
       "reason": "Diagnosis returned insufficient_evidence; re-checking investigation evidence.",
       "missing_evidence": [
-        "Relevant source code or SQL",
-        "Pipeline execution history",
-        "Recent configuration and dependency information"
+        "Dependency information was not supplied.",
+        "No incident metrics were supplied.",
+        "Detailed error stack traces or logs explaining why the task failed are missing."
       ]
     }
   ],
@@ -108,36 +108,80 @@
     {
       "stage": "root_cause_analysis",
       "status": "completed",
-      "engine": "deterministic_fallback",
-      "rca_decision": "deterministic_fallback",
+      "engine": "llm_with_deterministic_check",
+      "rca_decision": "llm_only",
       "selected_playbook": null,
-      "llm_assessment": null,
-      "deterministic_assessment": null,
-      "competing_diagnoses": null,
-      "fallback_used": true,
-      "fallback_reason": {
-        "error_type": "TooManyRequestsResponseError",
-        "error_category": "provider_rate_limit",
-        "message": "The LLM provider rate limit was exceeded."
+      "llm_assessment": {
+        "diagnosis_type": "insufficient_evidence",
+        "symptom": "The daily inventory processing pipeline failed during the execution of the inventory_aggregation task.",
+        "likely_root_cause": "The underlying root cause cannot be determined because the available evidence only shows the failure symptom without detailing why the task failed.",
+        "causal_chain": [
+          "Pipeline execution started",
+          "Pipeline failed during task execution",
+          "Task inventory_aggregation failed"
+        ],
+        "evidence_refs": [
+          "E001",
+          "E002",
+          "E003",
+          "E004"
+        ],
+        "missing_evidence": [
+          "Dependency information was not supplied.",
+          "No incident metrics were supplied.",
+          "Detailed error messages or stack traces explaining why the inventory_aggregation task failed."
+        ],
+        "confidence": 0.3
       },
+      "deterministic_assessment": {
+        "playbook": null,
+        "diagnosis_type": "insufficient_evidence",
+        "symptom": "2026-12-21 10:30:00 ERROR Pipeline failed during task execution",
+        "likely_root_cause": "A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.",
+        "causal_chain": [
+          "The supplied logs contain failure indicators.",
+          "Additional evidence is needed to identify the cause."
+        ],
+        "confidence": 0.4,
+        "evidence_refs": [
+          "E001",
+          "E002"
+        ],
+        "correlations": [],
+        "missing_evidence": [
+          "Relevant source code or SQL",
+          "Pipeline execution history",
+          "Recent configuration and dependency information"
+        ]
+      },
+      "competing_diagnoses": null,
+      "fallback_used": false,
+      "fallback_reason": null,
       "diagnosis_type": "insufficient_evidence",
-      "confidence": 0.4,
+      "confidence": 0.3,
       "evidence_refs": [
         "E001",
-        "E002"
+        "E002",
+        "E003",
+        "E004"
       ],
       "missing_evidence": [
         "Dependency information was not supplied.",
         "No incident metrics were supplied.",
-        "Relevant source code or SQL",
-        "Pipeline execution history",
-        "Recent configuration and dependency information"
+        "Detailed error messages or stack traces explaining why the inventory_aggregation task failed."
       ]
     },
     {
       "stage": "evidence_validation",
       "status": "passed",
       "issues": []
+    },
+    {
+      "stage": "remediation_recommendation",
+      "status": "completed",
+      "applied": false,
+      "fix_type": "escalate",
+      "target_file_or_config": "inventory_aggregation"
     }
   ],
   "read_only": true,

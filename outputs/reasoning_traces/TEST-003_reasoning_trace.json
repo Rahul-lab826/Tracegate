@@ -1,9 +1,9 @@
 {
   "incident_id": "TEST-003",
-  "generated_at": "2026-12-23T10:04:21.986420+00:00",
+  "generated_at": "2026-12-29T08:15:09.479730+00:00",
   "model_metadata": {
-    "provider": "OpenRouter",
-    "model": "openrouter/free"
+    "provider": "Google Gemini",
+    "model": "gemini-3.5-flash-lite"
   },
   "loops": [],
   "loop_count": 0,
@@ -166,18 +166,71 @@
     {
       "stage": "root_cause_analysis",
       "status": "completed",
-      "engine": "deterministic_fallback",
-      "rca_decision": "deterministic_fallback",
-      "selected_playbook": null,
-      "llm_assessment": null,
-      "deterministic_assessment": null,
-      "competing_diagnoses": null,
-      "fallback_used": true,
-      "fallback_reason": {
-        "error_type": "TooManyRequestsResponseError",
-        "error_category": "provider_rate_limit",
-        "message": "The LLM provider rate limit was exceeded."
+      "engine": "llm_with_deterministic_check",
+      "rca_decision": "corroborated",
+      "selected_playbook": "api_rate_limit_failure",
+      "llm_assessment": {
+        "diagnosis_type": "evidence_supported",
+        "symptom": "External API requests were rejected with HTTP 429 Too Many Requests.",
+        "likely_root_cause": "The external API dependency associated with inventory_sync rejected requests because its rate limit was reached. The underlying reason for reaching the limit has not been established.",
+        "causal_chain": [
+          "The process associated with inventory_sync sent requests to the external API.",
+          "The API returned HTTP 429 Too Many Requests.",
+          "Additional evidence indicated that requests were rate-limited.",
+          "The rejected requests contributed to the observed task failure."
+        ],
+        "evidence_refs": [
+          "E001",
+          "E006",
+          "E002"
+        ],
+        "missing_evidence": [
+          "Dependency information was not supplied.",
+          "No recent deployment information was supplied.",
+          "Baseline metrics or thresholds to confirm the anomaly.",
+          "Request volume compared with the API rate-limit threshold.",
+          "External API quota and rate-limit configuration.",
+          "Provider-side rate-limit policy and usage information."
+        ],
+        "confidence": 0.8
       },
+      "deterministic_assessment": {
+        "playbook": "api_rate_limit_failure",
+        "diagnosis_type": "evidence_supported",
+        "symptom": "2026-12-22 10:15:00 ERROR HTTP 429 Too Many Requests from external inventory API",
+        "likely_root_cause": "The external API dependency associated with inventory_sync rejected requests because its rate limit was reached. The underlying reason for reaching the limit has not been established.",
+        "causal_chain": [
+          "The affected process sent requests to an external API.",
+          "The API returned HTTP 429 Too Many Requests.",
+          "Additional evidence identified rate limiting.",
+          "The rejected requests contributed to the observed failure."
+        ],
+        "confidence": 0.8,
+        "evidence_refs": [
+          "E001",
+          "E006",
+          "E002"
+        ],
+        "correlations": [
+          {
+            "relationship": "API failure logs and HTTP 429 metric corroborate an API rate-limit response.",
+            "relationship_type": "corroborates",
+            "evidence_refs": [
+              "E001",
+              "E002",
+              "E006"
+            ]
+          }
+        ],
+        "missing_evidence": [
+          "Request volume compared with the API rate-limit threshold",
+          "External API quota and rate-limit configuration",
+          "Provider-side usage and rate-limit policy information"
+        ]
+      },
+      "competing_diagnoses": null,
+      "fallback_used": false,
+      "fallback_reason": null,
       "diagnosis_type": "evidence_supported",
       "confidence": 0.8,
       "evidence_refs": [
@@ -188,15 +241,23 @@
       "missing_evidence": [
         "Dependency information was not supplied.",
         "No recent deployment information was supplied",
-        "Request volume compared with the API rate-limit threshold",
-        "External API quota and rate-limit configuration",
-        "Provider-side usage and rate-limit policy information"
+        "Baseline metrics or thresholds to confirm the anomaly.",
+        "Request volume compared with the API rate-limit threshold.",
+        "External API quota and rate-limit configuration.",
+        "Provider-side rate-limit policy and usage information."
       ]
     },
     {
       "stage": "evidence_validation",
       "status": "passed",
       "issues": []
+    },
+    {
+      "stage": "remediation_recommendation",
+      "status": "completed",
+      "applied": false,
+      "fix_type": "configuration_change",
+      "target_file_or_config": "inventory_sync"
     }
   ],
   "read_only": true,

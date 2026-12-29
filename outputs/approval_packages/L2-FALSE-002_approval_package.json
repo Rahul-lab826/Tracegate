@@ -1,0 +1,118 @@
+{
+  "incident_id": "L2-FALSE-002",
+  "is_incident": false,
+  "failure_class": "false_alarm",
+  "severity": "low",
+  "severity_basis": "Benign/false-alarm indicators only; no active incident confirmed.",
+  "first_affected_component": "etl-runner",
+  "detection_basis": "Only benign or false-alarm indicators found",
+  "summary": "Healthcheck ok",
+  "diagnosis_type": "no_confirmed_failure",
+  "rca_decision": "deterministic_fallback",
+  "selected_playbook": null,
+  "competing_diagnoses": null,
+  "llm_assessment": null,
+  "deterministic_assessment": null,
+  "symptom": "No failure symptom confirmed",
+  "likely_root_cause": "No confirmed failure was identified from the available evidence.",
+  "causal_chain": [
+    "The supplied evidence does not establish a confirmed failure."
+  ],
+  "confidence": 0.2,
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "source": "logs",
+      "detail": "2026-12-28 10:04:55 INFO healthcheck passed with 0 errors",
+      "read_only": true
+    }
+  ],
+  "findings": [
+    {
+      "finding": "Relevant log indicator identified",
+      "evidence_refs": [
+        "E001"
+      ]
+    }
+  ],
+  "correlations": [],
+  "timeline": [
+    {
+      "timestamp": "2026-12-28 10:04:55",
+      "source": "logs",
+      "event": "2026-12-28 10:04:55 INFO healthcheck passed with 0 errors",
+      "evidence_refs": [
+        "E001"
+      ]
+    },
+    {
+      "timestamp": "2026-12-28T10:05:00Z",
+      "source": "incident_observation",
+      "event": "Incident observed: Healthcheck ok",
+      "evidence_refs": []
+    }
+  ],
+  "tools_executed": [
+    {
+      "tool": "search_logs",
+      "mode": "read_only",
+      "matches": 1
+    },
+    {
+      "tool": "inspect_schema",
+      "mode": "read_only",
+      "schema_changed": false
+    }
+  ],
+  "hypotheses": [],
+  "evidence_refs": [],
+  "missing_evidence": [
+    "Dependency information was not supplied.",
+    "No incident metrics were supplied.",
+    "Additional logs and execution records",
+    "Metric baselines and anomaly thresholds"
+  ],
+  "validation": {
+    "is_valid": true,
+    "validation_status": "passed",
+    "evidence_items_checked": 1,
+    "valid_evidence_ids": [
+      "E001"
+    ],
+    "issues": [],
+    "validation_scope": "Structural reference and consistency validation only. Semantic correctness, evidence independence and causal relationships are not guaranteed."
+  },
+  "remediation": {
+    "status": "proposed_not_applied",
+    "applied": false,
+    "fix_type": "no_action",
+    "title": "No operational change required (no confirmed incident)",
+    "target_repository": "etl-runner",
+    "target_file_or_config": "etl-runner",
+    "proposed_change": "No code, configuration, or infrastructure change is recommended because no active failure was confirmed.",
+    "risks": [
+      "Low risk; optionally review alert threshold if false alarms recur."
+    ],
+    "impacted_components": [
+      "etl-runner"
+    ],
+    "validation_plan": [
+      "Confirm service healthcheck remains green."
+    ],
+    "rollback_considerations": "Not applicable — no change proposed.",
+    "evidence_refs": []
+  },
+  "loops": [],
+  "loop_count": 0,
+  "security_flags": [],
+  "read_only_notice": "Analysis only. No changes have been applied.",
+  "rca_engine": "deterministic_fallback",
+  "fallback_reason": {
+    "error_type": "Exception",
+    "error_category": "provider_rate_limit",
+    "message": "The LLM provider rate limit was exceeded."
+  },
+  "generated_at": "2026-12-28T14:44:47.222363+00:00",
+  "human_approval_required": true,
+  "approval_status": "pending"
+}
