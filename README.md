@@ -9,16 +9,17 @@ TraceGate is a read-only, agentic incident intelligence platform built with Fast
 
 ## One-Command Setup & Run
 
-**Windows (PowerShell):**
+**Windows:**
 ```powershell
-.\start.ps1
+.\start.bat
 ```
+*(Or via PowerShell directly: `powershell -ExecutionPolicy Bypass -File .\start.ps1`)*
 
 **macOS / Linux:**
 ```bash
 chmod +x start.sh && ./start.sh
 ```
-The script automatically creates `.venv` (if missing), installs Python & frontend dependencies, starts the FastAPI backend (`http://127.0.0.1:8000`) and React frontend (`http://localhost:5173`).
+This single command creates `.venv` (if missing), installs Python & frontend dependencies, starts both the FastAPI backend (`http://127.0.0.1:8000`) and React frontend (`http://localhost:5173`) silently in the same terminal, and **automatically opens the dashboard in your browser**. Press `Ctrl+C` to stop both servers.
 
 ---
 
