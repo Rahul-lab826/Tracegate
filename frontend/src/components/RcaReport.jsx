@@ -192,6 +192,22 @@ export default function RcaReport({ report, loading, onDecision }) {
               </div>
             )}
 
+            {report.alert_groups?.length > 0 && (
+              <div>
+                <h3 className="tg-section-title">
+                  Alert grouping ({report.grouped_alerts_count || 0} alerts → {report.alert_groups.length} group{report.alert_groups.length === 1 ? "" : "s"})
+                </h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {report.alert_groups.map((g, i) => (
+                    <div className="tg-kv" key={i}>
+                      <span>{g.service} / {g.component}</span>
+                      <strong>{(g.alert_ids || []).join(", ")}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {report.missing_evidence?.length > 0 && (
               <div>
                 <h3 className="tg-section-title">Missing evidence</h3>
@@ -320,6 +336,30 @@ export default function RcaReport({ report, loading, onDecision }) {
 
         {tab === "artifacts" && (
           <>
+            {report.usage_summary && (
+              <div>
+                <h3 className="tg-section-title">Usage &amp; latency</h3>
+                <div className="tg-kv-grid">
+                  <div className="tg-kv">
+                    <span>Input tokens</span>
+                    <strong>{report.usage_summary.input_tokens ?? 0}</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>Output tokens</span>
+                    <strong>{report.usage_summary.output_tokens ?? 0}</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>Tool calls</span>
+                    <strong>{report.usage_summary.tool_calls ?? 0}</strong>
+                  </div>
+                  <div className="tg-kv">
+                    <span>LLM duration</span>
+                    <strong>{report.usage_summary.duration_seconds ?? 0}s</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {report.generated_files && (
               <div>
                 <h3 className="tg-section-title">Generated outputs</h3>

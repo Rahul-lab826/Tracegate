@@ -64,6 +64,11 @@
       "schema_changed": false
     }
   ],
+  "alert_groups": [],
+  "grouped_alerts_count": 0,
+  "usage_summary": {
+    "tool_calls": 2
+  },
   "hypotheses": [],
   "evidence_refs": [],
   "missing_evidence": [
@@ -112,7 +117,7 @@
     "error_category": "provider_rate_limit",
     "message": "The LLM provider rate limit was exceeded."
   },
-  "generated_at": "2026-12-28T14:44:47.222363+00:00",
+  "generated_at": "2026-12-29T09:50:00.287171+00:00",
   "human_approval_required": true,
   "approval_status": "pending"
 }

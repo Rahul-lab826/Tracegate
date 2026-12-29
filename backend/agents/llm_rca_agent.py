@@ -1,6 +1,7 @@
 
 import json
 import re
+import time
 
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import PromptTemplate
@@ -122,16 +123,28 @@ Rules for hypothesis evaluation:
 
     llm = get_llm()
 
-    chain = prompt | llm | parser
-
-    result = chain.invoke({
+    t_start = time.perf_counter()
+    raw_response = (prompt | llm).invoke({
         "incident": json.dumps(mask_sensitive_data(payload), default=str),
         "detection": json.dumps(mask_sensitive_data(detection), default=str),
         "investigation": json.dumps(mask_sensitive_data(investigation), default=str),
         "hypotheses": json.dumps(mask_sensitive_data(hypotheses), default=str)
     })
+    llm_duration = round(time.perf_counter() - t_start, 2)
+
+    usage_meta = getattr(raw_response, "usage_metadata", None) or {}
+    if not isinstance(usage_meta, dict):
+        usage_meta = {}
+
+    result = parser.invoke(raw_response)
 
     rca = result.model_dump()
+    rca["llm_usage"] = {
+        "input_tokens": int(usage_meta.get("input_tokens") or 0),
+        "output_tokens": int(usage_meta.get("output_tokens") or 0),
+        "total_tokens": int(usage_meta.get("total_tokens") or 0),
+        "duration_seconds": llm_duration,
+    }
 
     # --------------------------------------------------
     # 3. Prepare available evidence

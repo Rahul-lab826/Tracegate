@@ -1,9 +1,9 @@
 {
   "incident_id": "LOOP-001",
-  "generated_at": "2026-12-28T14:44:48.734185+00:00",
+  "generated_at": "2026-12-29T09:50:03.811725+00:00",
   "model_metadata": {
-    "provider": "OpenRouter",
-    "model": "openrouter/free"
+    "provider": "Google Gemini",
+    "model": "gemini-3.5-flash-lite"
   },
   "loops": [
     {
@@ -121,5 +121,8 @@
     }
   ],
   "read_only": true,
-  "approval_required": true
+  "approval_required": true,
+  "usage_summary": {
+    "tool_calls": 2
+  }
 }

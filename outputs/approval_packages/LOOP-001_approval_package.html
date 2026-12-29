@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceGate — LOOP-001 Approval Package</title>
+<style>
+:root{--bg:#09090b;--card:#111319;--ink:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--accent:#3b82f6;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--code:#0b0d12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:1040px;margin:0 auto;padding:18px 22px}
+h1{margin:0;font-size:1.35rem}h2{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.muted{color:var(--muted)}.ev{color:#60a5fa;font-weight:600;text-decoration:none}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.badge.warn{border-color:var(--warn);color:#fbbf24}.badge.ok{border-color:var(--ok);color:#34d399}.badge.bad{border-color:var(--bad);color:#f87171}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.banner{margin-top:12px;border:1px solid var(--bad);border-radius:10px;padding:12px;background:rgba(239,68,68,.08)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+summary{cursor:pointer;padding:12px 14px;font-weight:600}.body{padding:0 14px 14px}
+.ev-row{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+pre,code{background:var(--code);border-radius:6px;font:12px/1.45 ui-monospace,Consolas,monospace}
+pre{padding:8px 10px;overflow:auto;white-space:pre-wrap;margin:4px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.85rem}
+.chip{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--code);font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>TraceGate — LOOP-001</h1>
+    <span class="badge warn">PENDING</span>
+    <span class="badge bad">Severity: medium</span>
+    <span class="badge ok">Validation: passed</span>
+  </div>
+  <p class="muted">Unclassified worker failure · Read-only analysis · Generated 2026-12-29T09:50:03.811725+00:00</p>
+</header>
+<main>
+  <div class="grid">
+    <div class="card"><h2>Failure Class</h2><strong>unclassified_failure</strong></div>
+    <div class="card"><h2>First Affected Component</h2><strong>warehouse-loader</strong></div>
+    <div class="card"><h2>Diagnosis / Decision</h2><strong>insufficient_evidence (deterministic_fallback)</strong></div>
+    <div class="card"><h2>Confidence</h2><strong>40%</strong></div>
+  </div>
+  
+  <details open><summary>Root Cause &amp; Causal Chain</summary><div class="body">
+    <p><strong>Likely root cause:</strong> A failure is confirmed by the supplied logs, but the available evidence does not establish its underlying cause.</p>
+    <p><strong>Observed symptom:</strong> 2026-12-23 10:14:55 ERROR unexpected failure in worker</p>
+    <ol><li>The supplied logs contain failure indicators.</li><li>Additional evidence is needed to identify the cause.</li></ol>
+  </div></details>
+  <details open><summary>Proposed Remediation <span class="badge warn">NOT APPLIED</span></summary><div class="body">
+    <p><strong>Fix type:</strong> <code>escalate</code> · <strong>Target:</strong> <code>warehouse-loader</code></p>
+    <p>Do not modify code or config yet. Collect missing evidence (Relevant source code or SQL; Pipeline execution history; Recent configuration and dependency information) for component &#x27;warehouse-loader&#x27; and re-run investigation.</p>
+    <p><strong>Impacted components:</strong> <span class="chip">warehouse-loader</span></p>
+    <p><strong>Risks:</strong></p><ul><li>Applying a speculative fix without root-cause proof risks masking the real fault or causing data corruption.</li></ul>
+    <p><strong>Validation plan:</strong></p><ul><li>Attach missing logs, metrics, or recent deployment diffs and click &#x27;Request More Investigation&#x27;.</li></ul>
+    <p><strong>Rollback:</strong> Not applicable — no change proposed until root cause is confirmed.</p>
+  </div></details>
+  
+  <details><summary>Timeline (2)</summary><div class="body">
+    <table><tr><th>Time</th><th>Source</th><th>Event</th></tr><tr><td><code>2026-12-23 10:14:55</code></td><td>logs</td><td>2026-12-23 10:14:55 ERROR unexpected failure in worker</td></tr><tr><td><code>2026-12-23T10:15:00Z</code></td><td>incident_observation</td><td>Incident observed: Unclassified worker failure</td></tr></table>
+  </div></details>
+  <details><summary>Collected Evidence (1)</summary><div class="body"><div class="ev-row" id="ev-E001"><strong>E001</strong> · <span class="muted">logs</span><pre>2026-12-23 10:14:55 ERROR unexpected failure in worker</pre></div></div></details>
+  <details><summary>Usage Declaration</summary><div class="body">
+    <p>Provider: <strong>Google Gemini</strong> · Model: <code>gemini-3.5-flash-lite</code></p>
+    <p>Input tokens: <strong>0</strong> · Output tokens: <strong>0</strong> · Tool calls: <strong>2</strong> · LLM time: <strong>0s</strong></p>
+  </div></details>
+</main>
+<footer class="muted">TraceGate read-only approval package · No automated changes have been executed.</footer>
+</body>
+</html>

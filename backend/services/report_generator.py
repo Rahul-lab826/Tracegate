@@ -1,5 +1,7 @@
 
+import html
 import json
+import re
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -305,6 +307,10 @@ Human approval is required before any proposed action.
 
     trace_path = TRACE_DIR / f"{safe_id}_reasoning_trace.json"
 
+    usage_summary = report.get("usage_summary") or {}
+    model_meta = get_llm_metadata()
+    reasoning_trace["usage_summary"] = usage_summary
+
     trace_path.write_text(
         json.dumps(
             reasoning_trace,
@@ -315,12 +321,149 @@ Human approval is required before any proposed action.
         encoding="utf-8"
     )
 
+    # 6. Standalone human-readable HTML approval package (with clickable #ev-E001 anchors)
+    def _esc(val):
+        return html.escape(str(val if val is not None else ""))
+
+    def _link_ev(text):
+        escaped = _esc(text)
+        return re.sub(r"\b(E\d{3})\b", r'<a class="ev" href="#ev-\1">\1</a>', escaped)
+
+    html_evidence = "".join(
+        f'<div class="ev-row" id="ev-{_esc(item.get("evidence_id"))}">'
+        f'<strong>{_esc(item.get("evidence_id"))}</strong> · '
+        f'<span class="muted">{_esc(item.get("source"))}</span>'
+        f'<pre>{_esc(item.get("detail"))}</pre></div>'
+        for item in approval_package.get("evidence", [])
+    ) or '<p class="muted">No evidence collected.</p>'
+
+    html_chain = "".join(
+        f'<li>{_link_ev(step)}</li>'
+        for step in approval_package.get("causal_chain", [])
+    ) or '<li>No causal chain established.</li>'
+
+    html_timeline = "".join(
+        f'<tr><td><code>{_esc(ev.get("timestamp"))}</code></td>'
+        f'<td>{_esc(ev.get("source"))}</td>'
+        f'<td>{_link_ev(ev.get("event"))}</td></tr>'
+        for ev in approval_package.get("timeline", [])
+    )
+
+    html_alerts = ""
+    if approval_package.get("alert_groups"):
+        groups_li = "".join(
+            f'<li><strong>{_esc(g.get("service"))} / {_esc(g.get("component"))}</strong>: '
+            f'{len(g.get("alert_ids", []))} alert(s) ({_esc(", ".join(g.get("alert_ids", [])))})</li>'
+            for g in approval_package.get("alert_groups", [])
+        )
+        html_alerts = (
+            f'<details open><summary>Alert Grouping '
+            f'({approval_package.get("grouped_alerts_count", 0)} alerts → '
+            f'{len(approval_package.get("alert_groups", []))} group(s))</summary>'
+            f'<div class="body"><ul>{groups_li}</ul></div></details>'
+        )
+
+    html_flags = ""
+    if security_flags:
+        flags_li = "".join(
+            f'<li><code>{_esc(f.get("location"))}</code>: {_esc(f.get("note"))}</li>'
+            for f in security_flags
+        )
+        html_flags = (
+            f'<div class="banner"><strong>Untrusted-data warning ({len(security_flags)} flag(s)).</strong>'
+            f'<ul>{flags_li}</ul></div>'
+        )
+
+    html_risks = "".join(f'<li>{_esc(r)}</li>' for r in remediation.get("risks", []))
+    html_val_plan = "".join(f'<li>{_esc(v)}</li>' for v in remediation.get("validation_plan", []))
+    html_impacted = "".join(
+        f'<span class="chip">{_esc(c)}</span>' for c in remediation.get("impacted_components", [])
+    ) or '<span class="muted">None identified</span>'
+
+    html_doc = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceGate — {_esc(incident_id)} Approval Package</title>
+<style>
+:root{{--bg:#09090b;--card:#111319;--ink:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--accent:#3b82f6;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--code:#0b0d12}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}}
+header,main,footer{{max-width:1040px;margin:0 auto;padding:18px 22px}}
+h1{{margin:0;font-size:1.35rem}}h2{{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}}
+.muted{{color:var(--muted)}}.ev{{color:#60a5fa;font-weight:600;text-decoration:none}}
+.top{{display:flex;flex-wrap:wrap;gap:8px;align-items:center}}
+.badge{{padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid var(--line);background:var(--card)}}
+.badge.warn{{border-color:var(--warn);color:#fbbf24}}.badge.ok{{border-color:var(--ok);color:#34d399}}.badge.bad{{border-color:var(--bad);color:#f87171}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}}
+.banner{{margin-top:12px;border:1px solid var(--bad);border-radius:10px;padding:12px;background:rgba(239,68,68,.08)}}
+details{{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}}
+summary{{cursor:pointer;padding:12px 14px;font-weight:600}}.body{{padding:0 14px 14px}}
+.ev-row{{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}}
+pre,code{{background:var(--code);border-radius:6px;font:12px/1.45 ui-monospace,Consolas,monospace}}
+pre{{padding:8px 10px;overflow:auto;white-space:pre-wrap;margin:4px 0}}
+table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.85rem}}
+.chip{{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--code);font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>TraceGate — {_esc(incident_id)}</h1>
+    <span class="badge warn">{_esc(approval_package.get("approval_status", "pending")).upper()}</span>
+    <span class="badge bad">Severity: {_esc(approval_package.get("severity"))}</span>
+    <span class="badge ok">Validation: {_esc(validation.get("validation_status"))}</span>
+  </div>
+  <p class="muted">{_esc(approval_package.get("summary"))} · Read-only analysis · Generated {_esc(timestamp)}</p>
+</header>
+<main>
+  <div class="grid">
+    <div class="card"><h2>Failure Class</h2><strong>{_esc(approval_package.get("failure_class"))}</strong></div>
+    <div class="card"><h2>First Affected Component</h2><strong>{_esc(approval_package.get("first_affected_component"))}</strong></div>
+    <div class="card"><h2>Diagnosis / Decision</h2><strong>{_esc(approval_package.get("diagnosis_type"))} ({_esc(approval_package.get("rca_decision"))})</strong></div>
+    <div class="card"><h2>Confidence</h2><strong>{round(float(approval_package.get("confidence") or 0)*100)}%</strong></div>
+  </div>
+  {html_flags}
+  <details open><summary>Root Cause &amp; Causal Chain</summary><div class="body">
+    <p><strong>Likely root cause:</strong> {_link_ev(approval_package.get("likely_root_cause"))}</p>
+    <p><strong>Observed symptom:</strong> {_esc(approval_package.get("symptom"))}</p>
+    <ol>{html_chain}</ol>
+  </div></details>
+  <details open><summary>Proposed Remediation <span class="badge warn">NOT APPLIED</span></summary><div class="body">
+    <p><strong>Fix type:</strong> <code>{_esc(remediation.get("fix_type"))}</code> · <strong>Target:</strong> <code>{_esc(remediation.get("target_file_or_config"))}</code></p>
+    <p>{_esc(remediation.get("proposed_change"))}</p>
+    <p><strong>Impacted components:</strong> {html_impacted}</p>
+    <p><strong>Risks:</strong></p><ul>{html_risks}</ul>
+    <p><strong>Validation plan:</strong></p><ul>{html_val_plan}</ul>
+    <p><strong>Rollback:</strong> {_esc(remediation.get("rollback_considerations"))}</p>
+  </div></details>
+  {html_alerts}
+  <details><summary>Timeline ({len(approval_package.get("timeline", []))})</summary><div class="body">
+    <table><tr><th>Time</th><th>Source</th><th>Event</th></tr>{html_timeline}</table>
+  </div></details>
+  <details><summary>Collected Evidence ({len(approval_package.get("evidence", []))})</summary><div class="body">{html_evidence}</div></details>
+  <details><summary>Usage Declaration</summary><div class="body">
+    <p>Provider: <strong>{_esc(model_meta.get("provider"))}</strong> · Model: <code>{_esc(model_meta.get("model"))}</code></p>
+    <p>Input tokens: <strong>{_esc(usage_summary.get("input_tokens", 0))}</strong> · Output tokens: <strong>{_esc(usage_summary.get("output_tokens", 0))}</strong> · Tool calls: <strong>{_esc(usage_summary.get("tool_calls", len(investigation.get("tools_executed", []))))}</strong> · LLM time: <strong>{_esc(usage_summary.get("duration_seconds", 0))}s</strong></p>
+  </div></details>
+</main>
+<footer class="muted">TraceGate read-only approval package · No automated changes have been executed.</footer>
+</body>
+</html>"""
+
+    html_path = APPROVAL_DIR / f"{safe_id}_approval_package.html"
+    html_path.write_text(html_doc, encoding="utf-8")
+
     return {
         "approval_package_path": str(
             approval_path.relative_to(PROJECT_ROOT)
         ),
         "incident_report_path": str(
             markdown_path.relative_to(PROJECT_ROOT)
+        ),
+        "html_report_path": str(
+            html_path.relative_to(PROJECT_ROOT)
         ),
         "reasoning_trace_path": str(
             trace_path.relative_to(PROJECT_ROOT)

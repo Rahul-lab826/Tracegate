@@ -257,6 +257,12 @@ def report_node(state: WorkflowState):
         "correlations": investigation["correlations"],
         "timeline": investigation.get("timeline", []),
         "tools_executed": investigation.get("tools_executed", []),
+        "alert_groups": detection.get("alert_groups", []),
+        "grouped_alerts_count": detection.get("grouped_alerts_count", 0),
+        "usage_summary": {
+            **(rca.get("llm_assessment", {}).get("llm_usage") if isinstance(rca.get("llm_assessment"), dict) and isinstance(rca.get("llm_assessment", {}).get("llm_usage"), dict) else {}),
+            "tool_calls": len(investigation.get("tools_executed", [])),
+        },
         "hypotheses": state.get("hypotheses", []),
         "evidence_refs": rca["evidence_refs"],
         "missing_evidence": combined_missing_evidence,

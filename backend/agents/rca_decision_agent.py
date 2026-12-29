@@ -13,10 +13,11 @@ def normalize_cause(cause):
 
 CAUSE_PATTERNS = {
     "schema_mismatch": (
-        r"\bschema\b.{0,100}\b(column|columns)\b",
-        r"\b(column|columns)\b.{0,100}\bschema\b",
+        r"\bschema\b.{0,180}\b(column|columns)\b",
+        r"\b(column|columns)\b.{0,180}\bschema\b",
         r"\bcolumn\b.{0,60}\b(not found|missing|removed|renamed)\b",
-        r"\b(removed|renamed)\b.{0,60}\bcolumn\b"
+        r"\b(removed|renamed|unknown)\b.{0,60}\bcolumn\b",
+        r"\bschema\s+(?:change|update|modification|drift)\b",
     ),
 
     "api_rate_limit": (
@@ -31,16 +32,29 @@ CAUSE_PATTERNS = {
         r"\b(unauthorized|forbidden|permission denied|401|403)\b",
     ),
     "sql_transformation_failure": (
-        r"\bsql\b.{0,60}\b(error|failed|syntax)\b",
-        r"\btransformation\b.{0,60}\b(failed|error)\b",
+        r"\bsql\b.{0,120}\b(error|failed|syntax|exception)\b",
+        r"\btransformation\b.{0,120}\b(failed|error)\b",
+    ),
+    "cloud_platform_failure": (
+        r"\b(gcp|google cloud|cloud platform)\b.{0,120}\b(degrad|unavailable|error|failed|quota)\b",
+        r"\bquota\s+(exceeded|exhausted)\b",
+        r"\bservice unavailable\b",
     ),
     "infrastructure_configuration_failure": (
-        r"\b(configuration|config|infrastructure)\b.{0,60}\b(invalid|misconfigured|failed)\b",
-        r"\bout of memory\b",
+        r"\b(configuration|config|infrastructure)\b.{0,120}\b(invalid|misconfigured|failed|error)\b",
+        r"\b(out of memory|oom|resource exhausted)\b",
         r"\bconnection refused\b",
     ),
+    "data_quality_source_failure": (
+        r"\b(data quality|data validation|source data)\b.{0,120}\b(failed|invalid|violation|error)\b",
+        r"\b(null constraint|duplicate records|invalid records|empty dataset)\b",
+    ),
+    "application_framework_failure": (
+        r"\b(application|framework|runtime)\b.{0,120}\b(crash|exception|failed|error)\b",
+        r"\b(traceback|unhandled exception)\b",
+    ),
     "pipeline_failure": (
-        r"\b(pipeline|dag|workflow|task)\b.{0,60}\b(failed|aborted|stalled)\b",
+        r"\b(pipeline|dag|workflow|task)\b.{0,120}\b(failed|aborted|stalled)\b",
     ),
 }
 
@@ -72,15 +86,27 @@ def identify_cause_types(cause):
     return matched
 
 
+DOWNSTREAM_EFFECT_TYPES = {
+    "sql_transformation_failure",
+    "pipeline_failure",
+}
+
+
 def causes_are_compatible(llm_cause, playbook_cause):
     llm_types = identify_cause_types(llm_cause)
     playbook_types = identify_cause_types(playbook_cause)
 
-    # Unknown or ambiguous causes require further review.
-    if len(llm_types) != 1 or len(playbook_types) != 1:
+    # Unknown or ambiguous playbook causes require further review.
+    if not llm_types or len(playbook_types) != 1:
         return False
 
-    return llm_types == playbook_types
+    if llm_types == playbook_types:
+        return True
+
+    # Allow the LLM to mention the playbook's root cause along with a downstream
+    # execution symptom (e.g. schema_mismatch triggering a sql_transformation_failure).
+    extra_llm_types = llm_types - playbook_types
+    return playbook_types.issubset(llm_types) and extra_llm_types.issubset(DOWNSTREAM_EFFECT_TYPES)
 
 def select_rca_result(llm_result, playbook_result, investigation):
     """
