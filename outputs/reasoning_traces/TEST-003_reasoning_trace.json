@@ -1,6 +1,6 @@
 {
   "incident_id": "TEST-003",
-  "generated_at": "2026-12-29T08:15:09.479730+00:00",
+  "generated_at": "2026-12-29T08:32:03.357614+00:00",
   "model_metadata": {
     "provider": "Google Gemini",
     "model": "gemini-3.5-flash-lite"
@@ -258,6 +258,13 @@
       "applied": false,
       "fix_type": "configuration_change",
       "target_file_or_config": "inventory_sync"
+    },
+    {
+      "stage": "human_approval_gate",
+      "status": "rejected",
+      "reviewer": "oncall_engineer",
+      "comment": "need more investigation",
+      "decided_at": "2026-12-29T08:32:22.157267+00:00"
     }
   ],
   "read_only": true,

@@ -17,6 +17,7 @@ export default function RcaReport({ report, loading, onDecision }) {
   const [tab, setTab] = useState("summary");
   const [comment, setComment] = useState("");
   const [deciding, setDeciding] = useState(false);
+  const [gateFeedback, setGateFeedback] = useState(null);
 
   if (loading) {
     return (
@@ -60,8 +61,18 @@ export default function RcaReport({ report, loading, onDecision }) {
   async function handleGate(decision) {
     if (!onDecision) return;
     setDeciding(true);
+    setGateFeedback(null);
     try {
       await onDecision(decision, comment);
+      const labels = {
+        approved: `Approved and saved to ${report.incident_id}_approval_package.json (no automated changes applied).`,
+        rejected: `Rejected and recorded in ${report.incident_id}_approval_package.json.`,
+        more_investigation: `Flagged for more investigation. Add extra logs/metrics on the left and click Run Analysis.`,
+      };
+      setGateFeedback({ tone: approvalTone(decision), text: labels[decision] || `Recorded: ${decision}` });
+      setComment("");
+    } catch {
+      setGateFeedback({ tone: "red", text: "Failed to save decision. Check that the backend API is running." });
     } finally {
       setDeciding(false);
     }
@@ -365,16 +376,43 @@ export default function RcaReport({ report, loading, onDecision }) {
               onChange={(e) => setComment(e.target.value)}
             />
             <div className="tg-gate-actions">
-              <button type="button" className="tg-btn-decision approve" disabled={deciding} onClick={() => handleGate("approved")}>
-                Approve
+              <button
+                type="button"
+                className={`tg-btn-decision approve ${report.approval_status === "approved" ? "is-selected" : ""}`}
+                disabled={deciding}
+                onClick={() => handleGate("approved")}
+              >
+                {deciding ? "Saving..." : report.approval_status === "approved" ? "✓ Approved" : "Approve"}
               </button>
-              <button type="button" className="tg-btn-decision investigate" disabled={deciding} onClick={() => handleGate("more_investigation")}>
-                Request more investigation
+              <button
+                type="button"
+                className={`tg-btn-decision investigate ${report.approval_status === "more_investigation" ? "is-selected" : ""}`}
+                disabled={deciding}
+                onClick={() => handleGate("more_investigation")}
+              >
+                {report.approval_status === "more_investigation" ? "✓ Investigation requested" : "Request more investigation"}
               </button>
-              <button type="button" className="tg-btn-decision reject" disabled={deciding} onClick={() => handleGate("rejected")}>
-                Reject
+              <button
+                type="button"
+                className={`tg-btn-decision reject ${report.approval_status === "rejected" ? "is-selected" : ""}`}
+                disabled={deciding}
+                onClick={() => handleGate("rejected")}
+              >
+                {report.approval_status === "rejected" ? "✓ Rejected" : "Reject"}
               </button>
             </div>
+
+            {(gateFeedback || report.human_decision) && (
+              <div className={`tg-gate-feedback ${gateFeedback?.tone || approvalTone(report.approval_status)}`}>
+                <strong>{gateFeedback ? gateFeedback.text : `Saved '${report.human_decision.decision}' by ${report.human_decision.reviewer}`}</strong>
+                {report.human_decision?.comment && (
+                  <span>Note: "{report.human_decision.comment}"</span>
+                )}
+                {report.human_decision?.decided_at && (
+                  <small>{new Date(report.human_decision.decided_at).toLocaleString()}</small>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>

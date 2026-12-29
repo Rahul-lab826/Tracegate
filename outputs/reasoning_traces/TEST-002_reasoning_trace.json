@@ -1,6 +1,6 @@
 {
   "incident_id": "TEST-002",
-  "generated_at": "2026-12-28T15:17:55.418153+00:00",
+  "generated_at": "2026-12-29T08:29:08.773864+00:00",
   "model_metadata": {
     "provider": "Google Gemini",
     "model": "gemini-3.5-flash-lite"
@@ -14,7 +14,7 @@
       "missing_evidence": [
         "Dependency information was not supplied.",
         "No incident metrics were supplied.",
-        "Detailed error stack traces or logs explaining why the task failed are missing."
+        "Detailed stack traces or error outputs from the inventory_aggregation task execution."
       ]
     }
   ],
@@ -113,12 +113,12 @@
       "selected_playbook": null,
       "llm_assessment": {
         "diagnosis_type": "insufficient_evidence",
-        "symptom": "The daily inventory processing pipeline failed during the execution of the inventory_aggregation task.",
-        "likely_root_cause": "The underlying root cause cannot be determined because the available evidence only shows the failure symptom without detailing why the task failed.",
+        "symptom": "Daily inventory processing pipeline failed during task execution of inventory_aggregation.",
+        "likely_root_cause": "The deeper reason for the task and pipeline failure cannot be determined from the available evidence.",
         "causal_chain": [
-          "Pipeline execution started",
-          "Pipeline failed during task execution",
-          "Task inventory_aggregation failed"
+          "Pipeline execution started at 2026-12-21 10:29:55",
+          "Pipeline failed during task execution at 2026-12-21 10:30:00 (E001)",
+          "Task inventory_aggregation failed at 2026-12-21 10:30:01 (E002)"
         ],
         "evidence_refs": [
           "E001",
@@ -129,7 +129,7 @@
         "missing_evidence": [
           "Dependency information was not supplied.",
           "No incident metrics were supplied.",
-          "Detailed error messages or stack traces explaining why the inventory_aggregation task failed."
+          "Detailed error stack traces or logs explaining why the inventory_aggregation task failed."
         ],
         "confidence": 0.3
       },
@@ -168,7 +168,7 @@
       "missing_evidence": [
         "Dependency information was not supplied.",
         "No incident metrics were supplied.",
-        "Detailed error messages or stack traces explaining why the inventory_aggregation task failed."
+        "Detailed error stack traces or logs explaining why the inventory_aggregation task failed."
       ]
     },
     {
@@ -182,6 +182,27 @@
       "applied": false,
       "fix_type": "escalate",
       "target_file_or_config": "inventory_aggregation"
+    },
+    {
+      "stage": "human_approval_gate",
+      "status": "more_investigation",
+      "reviewer": "oncall_engineer",
+      "comment": "",
+      "decided_at": "2026-12-29T08:29:12.120178+00:00"
+    },
+    {
+      "stage": "human_approval_gate",
+      "status": "rejected",
+      "reviewer": "oncall_engineer",
+      "comment": "",
+      "decided_at": "2026-12-29T08:29:17.688512+00:00"
+    },
+    {
+      "stage": "human_approval_gate",
+      "status": "approved",
+      "reviewer": "oncall_engineer",
+      "comment": "",
+      "decided_at": "2026-12-29T08:29:21.143532+00:00"
     }
   ],
   "read_only": true,

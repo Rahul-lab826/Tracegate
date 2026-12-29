@@ -15,17 +15,17 @@
 
 **RCA engine:** llm_with_deterministic_check
 
-**Observed symptom:** The daily inventory processing pipeline failed during the execution of the inventory_aggregation task.
+**Observed symptom:** Daily inventory processing pipeline failed during task execution of inventory_aggregation.
 
-**Likely root cause:** The underlying root cause cannot be determined because the available evidence only shows the failure symptom without detailing why the task failed.
+**Likely root cause:** The deeper reason for the task and pipeline failure cannot be determined from the available evidence.
 
 **Confidence score:** 0.3
 
 ## 3. Causal Chain
 
-1. Pipeline execution started
-2. Pipeline failed during task execution
-3. Task inventory_aggregation failed
+1. Pipeline execution started at 2026-12-21 10:29:55
+2. Pipeline failed during task execution at 2026-12-21 10:30:00 (E001)
+3. Task inventory_aggregation failed at 2026-12-21 10:30:01 (E002)
 
 ## 4. Supporting Evidence
 
@@ -46,7 +46,7 @@ No hypotheses generated.
 
 - Dependency information was not supplied.
 - No incident metrics were supplied.
-- Detailed error messages or stack traces explaining why the inventory_aggregation task failed.
+- Detailed error stack traces or logs explaining why the inventory_aggregation task failed.
 
 ## 8. Validation
 
@@ -62,7 +62,7 @@ No hypotheses generated.
 - **Target repository:** inventory-processing
 - **Target file/config:** inventory_aggregation
 - **Impacted components:** inventory_aggregation
-- **Proposed change:** Do not modify code or config yet. Collect missing evidence (Dependency information was not supplied.; No incident metrics were supplied.; Detailed error messages or stack traces explaining why the inventory_aggregation task failed.) for component 'inventory_aggregation' and re-run investigation.
+- **Proposed change:** Do not modify code or config yet. Collect missing evidence (Dependency information was not supplied.; No incident metrics were supplied.; Detailed error stack traces or logs explaining why the inventory_aggregation task failed.) for component 'inventory_aggregation' and re-run investigation.
 - **Risks:**
 - Applying a speculative fix without root-cause proof risks masking the real fault or causing data corruption.
 - **Validation plan:**

@@ -750,3 +750,199 @@ button:disabled {
   .tg-grid { grid-template-columns: 1fr; }
   .tg-meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* ===== Human Gate Instant Feedback ===== */
+.tg-btn-decision.is-selected {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.tg-btn-decision.investigate.is-selected {
+  background: var(--blue-soft);
+  border-color: var(--accent);
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+.tg-btn-decision.reject.is-selected {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.tg-gate-feedback {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+
+.tg-gate-feedback.green {
+  background: var(--green-soft);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.tg-gate-feedback.blue {
+  background: var(--blue-soft);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+.tg-gate-feedback.red {
+  background: var(--red-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.tg-gate-feedback.amber {
+  background: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+.tg-gate-feedback span {
+  color: var(--text);
+}
+
+.tg-gate-feedback small {
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+
+/* ===== Premium Elevation & Tactile Polish (Linear / Raycast Style) ===== */
+body {
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(59, 130, 246, 0.14), transparent 70%),
+    radial-gradient(600px 300px at 88% 8%, rgba(16, 185, 129, 0.06), transparent 65%),
+    #08090d;
+}
+
+.tg-topbar {
+  background: rgba(8, 9, 13, 0.72);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.tg-logo {
+  background: linear-gradient(145deg, #ffffff 0%, #bfdbfe 100%);
+  color: #09090b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 4px 14px rgba(59, 130, 246, 0.28);
+}
+
+.tg-page-header h1 {
+  font-size: 22px;
+  background: linear-gradient(180deg, #ffffff 20%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tg-panel {
+  background: linear-gradient(180deg, rgba(20, 22, 30, 0.92) 0%, rgba(13, 15, 22, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tg-panel:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tg-panel-head {
+  background: rgba(255, 255, 255, 0.015);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tg-queue {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(9, 11, 16, 0.6);
+}
+
+.tg-queue-item.active {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0.03) 100%);
+  box-shadow: inset 2px 0 0 #3b82f6;
+}
+
+.tg-queue-item:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tg-btn-primary {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 22px rgba(37, 99, 235, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.tg-btn-primary:hover:not(:disabled) {
+  opacity: 1;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 28px rgba(37, 99, 235, 0.42);
+}
+
+.tg-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.tg-spinner {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+}
+
+.tg-meta-strip {
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tg-meta-cell {
+  background: rgba(13, 15, 22, 0.85);
+}
+
+.tg-callout {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.tg-tab.active {
+  border-bottom-color: #3b82f6;
+  color: #ffffff;
+}
+
+.tg-gate-box {
+  background: linear-gradient(180deg, rgba(22, 26, 36, 0.9) 0%, rgba(14, 17, 24, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.tg-editor {
+  background: #06070a;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.tg-editor:focus {
+  border-color: rgba(59, 130, 246, 0.65);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.tg-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.09);
+}

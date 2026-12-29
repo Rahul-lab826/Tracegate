@@ -318,7 +318,14 @@
   "read_only_notice": "Analysis only. No changes have been applied.",
   "rca_engine": "llm_with_deterministic_check",
   "fallback_reason": null,
-  "generated_at": "2026-12-29T08:15:09.479730+00:00",
+  "generated_at": "2026-12-29T08:32:03.357614+00:00",
   "human_approval_required": true,
-  "approval_status": "pending"
+  "approval_status": "rejected",
+  "human_decision": {
+    "decision": "rejected",
+    "reviewer": "oncall_engineer",
+    "comment": "need more investigation",
+    "decided_at": "2026-12-29T08:32:22.157267+00:00",
+    "execution_note": "Decision recorded at human gate. No automated changes were executed."
+  }
 }
