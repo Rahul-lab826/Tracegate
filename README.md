@@ -7,7 +7,22 @@ TraceGate is a read-only, agentic incident intelligence platform built with Fast
 ## Workflow Architecture
 `Incident Input` → `FastAPI` (`POST /analyze`) → `LangGraph` (`detection` → `investigation` → `hypothesis` → `rca` [LLM + 9-Class Playbook Registry + Reconciliation] → `validation` → [bounded `record_loop`] → `remediation` [`proposed_not_applied`] → `report`) → **Interactive Human Approval Gate** (`POST /incidents/{id}/decision`)
 
-## Quick Setup & Run (Windows PowerShell)
+## One-Command Setup & Run
+
+**Windows (PowerShell):**
+```powershell
+.\start.ps1
+```
+
+**macOS / Linux:**
+```bash
+chmod +x start.sh && ./start.sh
+```
+The script automatically creates `.venv` (if missing), installs Python & frontend dependencies, starts the FastAPI backend (`http://127.0.0.1:8000`) and React frontend (`http://localhost:5173`).
+
+---
+
+## Manual Setup & Run (Windows PowerShell)
 
 ### 1. Environment Variables
 Create a `.env` file in the project root:
